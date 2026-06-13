@@ -11,7 +11,7 @@
     <button type="button" class="restart" (click)="restart()">restart</button>
   </div>
 
-  <div class="editor">
+  <div class="editor" #editor>
     @for (line of lines(); track $index) {
       <div class="row" [class.active]="$index === caretLine()">
         <span class="ln">{{ $index + 1 }}</span>

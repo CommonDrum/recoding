@@ -55,11 +55,17 @@
   padding: 36px 0 30px;
   font-size: 23px;
   line-height: 1.85;
+  /* bounded viewport that scrolls in both axes so nothing is ever clipped */
+  max-height: 56vh;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 .row {
   display: flex;
   position: relative;
+  width: max-content;
+  min-width: 100%; /* active-line highlight spans the full width, even on short lines */
   transition: background 0.25s ease;
 }
 /* highlight the line the caret sits on — subtle, like a real editor */
@@ -74,9 +80,25 @@
   color: rgba(255, 255, 255, 0.2);
   user-select: none;
   transition: color 0.25s ease;
+  /* stay pinned to the left while long lines scroll horizontally */
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: rgba(18, 18, 25, 0.96);
 }
 
-.src { white-space: pre; }
+.src { white-space: pre; padding-right: 48px; }
+
+/* quiet, on-theme scrollbars */
+.editor::-webkit-scrollbar { width: 10px; height: 10px; }
+.editor::-webkit-scrollbar-thumb {
+  background: rgba(124, 108, 255, 0.22);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 10px;
+}
+.editor::-webkit-scrollbar-thumb:hover { background: rgba(124, 108, 255, 0.4); background-clip: content-box; }
+.editor::-webkit-scrollbar-corner { background: transparent; }
 
 .ch {
   position: relative;

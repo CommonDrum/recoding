@@ -1,10 +1,13 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 import { highlightTokens } from '../highlighter';
 
@@ -40,6 +43,16 @@ export class CodeTyper {
   protected readonly muted = signal(false);
 
   private ac?: AudioContext;
+
+  private readonly editorRef = viewChild<ElementRef<HTMLDivElement>>('editor');
+
+  constructor() {
+    // after every caret move, keep it comfortably in view with room to read ahead
+    afterRenderEffect(() => {
+      this.pos();
+      this.scrollCaretIntoView();
+    });
+  }
 
   protected readonly lines = computed<Tok[][]>(() => {
     const code = this.code();
@@ -154,6 +167,26 @@ export class CodeTyper {
     }
     this.states.set(s);
     this.pos.set(np);
+  }
+
+  /**
+   * Scroll the editor so the caret sits ~40% into the viewport on both axes.
+   * That keeps the caret rock-steady while text flows underneath it, and always
+   * leaves the upcoming words (and lines) visible — a head start for the typist.
+   */
+  private scrollCaretIntoView(): void {
+    const editor = this.editorRef()?.nativeElement;
+    if (!editor) return;
+    const caret = editor.querySelector('.ch.caret') as HTMLElement | null;
+    if (!caret) return;
+
+    const er = editor.getBoundingClientRect();
+    const cr = caret.getBoundingClientRect();
+    const caretX = cr.left - er.left + editor.scrollLeft;
+    const caretY = cr.top - er.top + editor.scrollTop;
+
+    editor.scrollLeft = Math.max(0, caretX - editor.clientWidth * 0.4);
+    editor.scrollTop = Math.max(0, caretY - editor.clientHeight * 0.4);
   }
 
   /** index where the word ending just before `p` begins (skips trailing whitespace first) */
