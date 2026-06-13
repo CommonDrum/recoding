@@ -81,19 +81,33 @@
 .ch {
   position: relative;
   display: inline-block;
-  color: rgba(255, 255, 255, 0.26);
+  opacity: 0.32; /* untyped = a faded preview of the highlighted code */
+  transition: opacity 0.1s ease;
 }
-/* the micro-reward: each correct key gives a tiny, springy pop + flash */
+/* the micro-reward: each correct key brightens the char to full colour + a springy pop */
 .ch.correct {
-  color: #e8e8f0;
+  opacity: 1;
   animation: pop 0.22s ease-out;
 }
 .ch.incorrect {
-  color: #ff5c7a;
+  opacity: 1;
+  color: #ff5c7a !important;
   animation: shake 0.18s ease-out;
 }
 .ch.incorrect.nl, .ch.incorrect:empty { background: rgba(255, 92, 122, 0.22); border-radius: 3px; }
-.ch.nl { color: rgba(255, 255, 255, 0.12); }
+.ch.nl { color: rgba(255, 255, 255, 0.16) !important; }
+
+/* syntax palette (One Dark-ish) — colour comes from the token, brightness from typing */
+.tok-keyword { color: #c678dd; }
+.tok-function, .tok-method { color: #61afef; }
+.tok-string, .tok-template-string, .tok-char, .tok-regex { color: #98c379; }
+.tok-number, .tok-boolean { color: #d19a66; }
+.tok-comment { color: #7f848e; font-style: italic; }
+.tok-operator, .tok-punctuation { color: #abb2bf; }
+.tok-class-name, .tok-builtin, .tok-constant { color: #e5c07b; }
+.tok-property, .tok-tag { color: #e06c75; }
+.tok-attr-name { color: #d19a66; }
+.tok-parameter, .tok-variable, .tok-plain { color: #c8ccd4; }
 
 @keyframes pop {
   0% { transform: translateY(0.5px) scale(1.32); text-shadow: 0 0 14px rgba(124, 108, 255, 0.9); }

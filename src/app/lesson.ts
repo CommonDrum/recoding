@@ -7,7 +7,10 @@ export interface Pattern {
 /** A single typing exercise paired with the context that makes it educational. */
 export interface Lesson {
   filename: string;
+  /** human-readable language label shown in the UI */
   language: string;
+  /** Prism grammar id used for syntax highlighting (e.g. 'typescript') */
+  langId: string;
   /** where the code comes from — its origin or typical home */
   source: string;
   /** what the code actually does */

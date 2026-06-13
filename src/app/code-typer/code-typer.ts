@@ -6,6 +6,7 @@ import {
   linkedSignal,
   signal,
 } from '@angular/core';
+import { highlightTokens } from '../highlighter';
 
 interface Tok {
   ch: string;
@@ -24,6 +25,10 @@ interface Tok {
 export class CodeTyper {
   readonly code = input.required<string>();
   readonly filename = input('untitled.ts');
+  readonly language = input('plain');
+
+  /** one token-type per character, for syntax colouring */
+  protected readonly tokens = computed(() => highlightTokens(this.code(), this.language()));
 
   // these reset automatically whenever the `code` input changes
   protected readonly pos = linkedSignal(() => (this.code(), 0));
@@ -75,6 +80,17 @@ export class CodeTyper {
 
   protected display(ch: string): string {
     return ch === '\n' ? '↵' : ch === '' ? ' ' : ch;
+  }
+
+  /** full class list for a character: syntax token + typing state + caret */
+  protected chClass(t: Tok): string {
+    const cls = ['ch', 'tok-' + (this.tokens()[t.i] ?? 'plain')];
+    const st = this.states()[t.i];
+    if (st === true) cls.push('correct');
+    else if (st === false) cls.push('incorrect');
+    if (this.pos() === t.i) cls.push('caret');
+    if (t.ch === '\n') cls.push('nl');
+    return cls.join(' ');
   }
 
   protected restart(): void {

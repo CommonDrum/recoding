@@ -17,14 +17,7 @@
         <span class="ln">{{ $index + 1 }}</span>
         <span class="src">
           @for (t of line; track t.i) {
-            <span
-              class="ch"
-              [class.correct]="states()[t.i] === true"
-              [class.incorrect]="states()[t.i] === false"
-              [class.caret]="pos() === t.i"
-              [class.nl]="t.ch === '\n'"
-              >{{ display(t.ch) }}</span
-            >
+            <span [class]="chClass(t)">{{ display(t.ch) }}</span>
           }
         </span>
       </div>

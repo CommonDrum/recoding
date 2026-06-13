@@ -18,6 +18,7 @@ export class App {
   protected readonly lesson: Lesson = {
     filename: 'quickSort.ts',
     language: 'TypeScript',
+    langId: 'typescript',
     source:
       'A textbook divide-and-conquer sort first described by Tony Hoare in 1959. This is the concise, functional form you often see in tutorials and interview prep.',
     purpose:
