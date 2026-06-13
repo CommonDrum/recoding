@@ -1,1 +1,143 @@
-/* You can add global styles to this file, and also import other style files */
+/* ── Theme system ──────────────────────────────────────────────────────────
+   Each theme is just a set of CSS custom properties. Components reference the
+   variables, never raw colours, so adding a theme = adding one block below and
+   one entry in preferences.ts. The active theme is applied by setting
+   `data-theme` on <html> (see PreferencesService).
+   ------------------------------------------------------------------------- */
+
+/* defaults = Catppuccin (also the default preference) so first paint is correct */
+:root,
+[data-theme="catppuccin"] {
+  --bg-1: #1e1e2e;
+  --bg-2: #11111b;
+  --surface: rgba(30, 30, 46, 0.82);
+  --surface-2: rgba(24, 24, 37, 0.92);
+  --border: rgba(205, 214, 244, 0.1);
+  --text: #cdd6f4;
+  --text-dim: rgba(205, 214, 244, 0.55);
+  --accent: #cba6f7;
+  --error: #f38ba8;
+  --tok-keyword: #cba6f7;
+  --tok-function: #89b4fa;
+  --tok-string: #a6e3a1;
+  --tok-number: #fab387;
+  --tok-comment: #6c7086;
+  --tok-operator: #89dceb;
+  --tok-class: #f9e2af;
+  --tok-property: #eba0ac;
+  --tok-plain: #cdd6f4;
+}
+
+[data-theme="tokyo-night"] {
+  --bg-1: #1a1b26;
+  --bg-2: #16161e;
+  --surface: rgba(26, 27, 38, 0.82);
+  --surface-2: rgba(22, 22, 30, 0.92);
+  --border: rgba(192, 202, 245, 0.1);
+  --text: #c0caf5;
+  --text-dim: rgba(192, 202, 245, 0.55);
+  --accent: #7aa2f7;
+  --error: #f7768e;
+  --tok-keyword: #bb9af7;
+  --tok-function: #7aa2f7;
+  --tok-string: #9ece6a;
+  --tok-number: #ff9e64;
+  --tok-comment: #565f89;
+  --tok-operator: #89ddff;
+  --tok-class: #e0af68;
+  --tok-property: #73daca;
+  --tok-plain: #c0caf5;
+}
+
+[data-theme="dracula"] {
+  --bg-1: #282a36;
+  --bg-2: #21222c;
+  --surface: rgba(40, 42, 54, 0.82);
+  --surface-2: rgba(33, 34, 44, 0.92);
+  --border: rgba(248, 248, 242, 0.1);
+  --text: #f8f8f2;
+  --text-dim: rgba(248, 248, 242, 0.55);
+  --accent: #bd93f9;
+  --error: #ff5555;
+  --tok-keyword: #ff79c6;
+  --tok-function: #50fa7b;
+  --tok-string: #f1fa8c;
+  --tok-number: #bd93f9;
+  --tok-comment: #6272a4;
+  --tok-operator: #ff79c6;
+  --tok-class: #8be9fd;
+  --tok-property: #f8f8f2;
+  --tok-plain: #f8f8f2;
+}
+
+[data-theme="gruvbox"] {
+  --bg-1: #282828;
+  --bg-2: #1d2021;
+  --surface: rgba(40, 40, 40, 0.85);
+  --surface-2: rgba(29, 32, 33, 0.92);
+  --border: rgba(235, 219, 178, 0.1);
+  --text: #ebdbb2;
+  --text-dim: rgba(235, 219, 178, 0.55);
+  --accent: #fe8019;
+  --error: #fb4934;
+  --tok-keyword: #fb4934;
+  --tok-function: #8ec07c;
+  --tok-string: #b8bb26;
+  --tok-number: #d3869b;
+  --tok-comment: #928374;
+  --tok-operator: #fe8019;
+  --tok-class: #fabd2f;
+  --tok-property: #83a598;
+  --tok-plain: #ebdbb2;
+}
+
+[data-theme="nord"] {
+  --bg-1: #2e3440;
+  --bg-2: #272c36;
+  --surface: rgba(46, 52, 64, 0.85);
+  --surface-2: rgba(40, 45, 56, 0.92);
+  --border: rgba(216, 222, 233, 0.1);
+  --text: #d8dee9;
+  --text-dim: rgba(216, 222, 233, 0.55);
+  --accent: #88c0d0;
+  --error: #bf616a;
+  --tok-keyword: #81a1c1;
+  --tok-function: #88c0d0;
+  --tok-string: #a3be8c;
+  --tok-number: #b48ead;
+  --tok-comment: #4c566a;
+  --tok-operator: #81a1c1;
+  --tok-class: #8fbcbb;
+  --tok-property: #d8dee9;
+  --tok-plain: #d8dee9;
+}
+
+[data-theme="everforest"] {
+  --bg-1: #2d353b;
+  --bg-2: #232a2e;
+  --surface: rgba(45, 53, 59, 0.85);
+  --surface-2: rgba(35, 42, 46, 0.92);
+  --border: rgba(211, 198, 170, 0.1);
+  --text: #d3c6aa;
+  --text-dim: rgba(211, 198, 170, 0.55);
+  --accent: #a7c080;
+  --error: #e67e80;
+  --tok-keyword: #e67e80;
+  --tok-function: #a7c080;
+  --tok-string: #83c092;
+  --tok-number: #d699b6;
+  --tok-comment: #859289;
+  --tok-operator: #e69875;
+  --tok-class: #dbbc7f;
+  --tok-property: #7fbbb3;
+  --tok-plain: #d3c6aa;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 22%, var(--bg-1), var(--bg-2)) fixed;
+  color: var(--text);
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  transition: background 0.45s ease, color 0.45s ease;
+}

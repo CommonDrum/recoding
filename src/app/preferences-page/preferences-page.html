@@ -1,0 +1,54 @@
+<main class="page">
+  <header class="head">
+    <h1 class="title">Preferences</h1>
+    <p class="subtitle">
+      Tune how recoding looks and feels.
+      @switch (status()) {
+        @case ('loading') {
+          <span class="state">· syncing…</span>
+        }
+        @case ('error') {
+          <span class="state error">· offline — showing defaults, changes may not be saved</span>
+        }
+        @default {
+          <span class="state ok">· synced</span>
+        }
+      }
+    </p>
+  </header>
+
+  <section class="setting">
+    <div class="setting-head">
+      <h2 class="setting-title">Theme</h2>
+      <p class="setting-desc">Three modern, open-source palettes. Pick the one you'll stare at happily.</p>
+    </div>
+
+    <div class="grid">
+      @for (t of themes; track t.id) {
+        <button
+          type="button"
+          class="card"
+          [class.selected]="current() === t.id"
+          (click)="select(t.id)"
+        >
+          <div class="preview" [style.background]="t.swatch.bg">
+            <span class="ln">1</span>
+            <span class="code">
+              <span [style.color]="t.swatch.keyword">const</span><span [style.color]="t.swatch.text"> sum </span><span [style.color]="t.swatch.accent">= </span><span [style.color]="t.swatch.fn">add</span><span [style.color]="t.swatch.text">(</span><span [style.color]="t.swatch.string">"a"</span><span [style.color]="t.swatch.text">);</span>
+            </span>
+            @if (current() === t.id) {
+              <span class="check" [style.background]="t.swatch.accent" [style.color]="t.swatch.bg">✓</span>
+            }
+          </div>
+          <div class="meta">
+            <div class="name-row">
+              <span class="name">{{ t.name }}</span>
+              <span class="origin">{{ t.origin }}</span>
+            </div>
+            <p class="blurb">{{ t.blurb }}</p>
+          </div>
+        </button>
+      }
+    </div>
+  </section>
+</main>

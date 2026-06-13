@@ -1,13 +1,13 @@
 .ide {
   position: relative;
   width: min(860px, 92vw);
-  background: rgba(20, 20, 28, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(14px);
   overflow: hidden;
-  transition: box-shadow 0.6s ease, border-color 0.6s ease;
+  transition: box-shadow 0.6s ease, border-color 0.6s ease, background 0.45s ease;
   font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   font-variant-ligatures: contextual;
   -webkit-font-smoothing: antialiased;
@@ -15,8 +15,9 @@
 }
 /* the room warms up a little as you find your flow — never loud */
 .ide.glow {
-  border-color: rgba(124, 108, 255, 0.35);
-  box-shadow: 0 30px 90px rgba(60, 50, 160, 0.4), 0 0 0 1px rgba(124, 108, 255, 0.1);
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 30px 90px color-mix(in srgb, var(--accent) 22%, rgba(0, 0, 0, 0.5)),
+    0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .titlebar {
@@ -24,7 +25,7 @@
   align-items: center;
   gap: 9px;
   padding: 16px 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -33,22 +34,25 @@
 .dot.yellow { background: #febc2e; }
 .dot.green { background: #28c840; }
 
-.filename { margin-left: 9px; font-size: 14.5px; color: rgba(255, 255, 255, 0.5); }
-.stats { margin-left: auto; font-size: 14.5px; color: #7c6cff; letter-spacing: 0.3px; }
+.filename { margin-left: 9px; font-size: 14.5px; color: var(--text-dim); }
+.stats { margin-left: auto; font-size: 14.5px; color: var(--accent); letter-spacing: 0.3px; }
 
 .icon, .restart {
   font: inherit;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--text-dim);
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 4px 10px;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
 .icon { padding: 4px 8px; }
-.icon:hover, .restart:hover { background: rgba(124, 108, 255, 0.2); color: #fff; }
+.icon:hover, .restart:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
 
 .editor {
   position: relative;
@@ -69,22 +73,23 @@
   transition: background 0.25s ease;
 }
 /* highlight the line the caret sits on — subtle, like a real editor */
-.row.active { background: rgba(124, 108, 255, 0.06); }
-.row.active .ln { color: rgba(124, 108, 255, 0.75); }
+.row.active { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.row.active .ln { color: color-mix(in srgb, var(--accent) 75%, transparent); }
 
 .ln {
   width: 60px;
   flex: none;
   text-align: right;
   padding-right: 24px;
-  color: rgba(255, 255, 255, 0.2);
+  color: var(--text-dim);
+  opacity: 0.55;
   user-select: none;
   transition: color 0.25s ease;
   /* stay pinned to the left while long lines scroll horizontally */
   position: sticky;
   left: 0;
   z-index: 1;
-  background: rgba(18, 18, 25, 0.96);
+  background: var(--surface-2);
 }
 
 .src { white-space: pre; padding-right: 48px; }
@@ -92,12 +97,15 @@
 /* quiet, on-theme scrollbars */
 .editor::-webkit-scrollbar { width: 10px; height: 10px; }
 .editor::-webkit-scrollbar-thumb {
-  background: rgba(124, 108, 255, 0.22);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
   border: 2px solid transparent;
   background-clip: content-box;
   border-radius: 10px;
 }
-.editor::-webkit-scrollbar-thumb:hover { background: rgba(124, 108, 255, 0.4); background-clip: content-box; }
+.editor::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+  background-clip: content-box;
+}
 .editor::-webkit-scrollbar-corner { background: transparent; }
 
 .ch {
@@ -113,33 +121,26 @@
 }
 .ch.incorrect {
   opacity: 1;
-  color: #ff5c7a !important;
+  color: var(--error) !important;
   animation: shake 0.18s ease-out;
 }
-.ch.incorrect.nl, .ch.incorrect:empty { background: rgba(255, 92, 122, 0.22); border-radius: 3px; }
-.ch.nl { color: rgba(255, 255, 255, 0.16) !important; }
-
-/* syntax palette (One Dark-ish) — colour comes from the token, brightness from typing */
-.tok-keyword { color: #c678dd; }
-.tok-function, .tok-method { color: #61afef; }
-.tok-string, .tok-template-string, .tok-char, .tok-regex { color: #98c379; }
-.tok-number, .tok-boolean { color: #d19a66; }
-.tok-comment { color: #7f848e; font-style: italic; }
-.tok-operator, .tok-punctuation { color: #abb2bf; }
-.tok-class-name, .tok-builtin, .tok-constant { color: #e5c07b; }
-.tok-property, .tok-tag { color: #e06c75; }
-.tok-attr-name { color: #d19a66; }
-.tok-parameter, .tok-variable, .tok-plain { color: #c8ccd4; }
-
-@keyframes pop {
-  0% { transform: translateY(0.5px) scale(1.32); text-shadow: 0 0 14px rgba(124, 108, 255, 0.9); }
-  100% { transform: translateY(0) scale(1); text-shadow: none; }
+.ch.incorrect.nl, .ch.incorrect:empty {
+  background: color-mix(in srgb, var(--error) 22%, transparent);
+  border-radius: 3px;
 }
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  33% { transform: translateX(-2px); }
-  66% { transform: translateX(2px); }
-}
+.ch.nl { color: color-mix(in srgb, var(--text) 16%, transparent) !important; }
+
+/* syntax palette — colour comes from the theme token, brightness from typing */
+.tok-keyword { color: var(--tok-keyword); }
+.tok-function, .tok-method { color: var(--tok-function); }
+.tok-string, .tok-template-string, .tok-char, .tok-regex { color: var(--tok-string); }
+.tok-number, .tok-boolean { color: var(--tok-number); }
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-operator, .tok-punctuation { color: var(--tok-operator); }
+.tok-class-name, .tok-builtin, .tok-constant { color: var(--tok-class); }
+.tok-property, .tok-tag { color: var(--tok-property); }
+.tok-attr-name { color: var(--tok-number); }
+.tok-parameter, .tok-variable, .tok-plain { color: var(--tok-plain); }
 
 .ch.caret::before {
   content: "";
@@ -149,18 +150,28 @@
   height: 76%;
   width: 2px;
   border-radius: 2px;
-  background: #7c6cff;
-  box-shadow: 0 0 10px #7c6cff;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
   animation: blink 1.1s steps(1) infinite;
 }
 @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+@keyframes pop {
+  0% { transform: translateY(0.5px) scale(1.32); text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 90%, transparent); }
+  100% { transform: translateY(0) scale(1); text-shadow: none; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  33% { transform: translateX(-2px); }
+  66% { transform: translateX(2px); }
+}
 
 /* ambient progress — fills quietly, no numbers shouting at you */
 .bar { height: 3px; background: rgba(255, 255, 255, 0.05); }
 .fill {
   height: 100%;
-  background: linear-gradient(90deg, #5b8cff, #7c6cff, #b06cff);
-  box-shadow: 0 0 12px rgba(124, 108, 255, 0.6);
+  background: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 60%, transparent);
   transition: width 0.18s ease-out;
 }
 
@@ -173,23 +184,23 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: rgba(14, 14, 20, 0.78);
+  background: color-mix(in srgb, var(--bg-2) 80%, transparent);
   backdrop-filter: blur(6px);
   animation: fade 0.5s ease-out;
 }
-.done-title { font-size: 26px; color: #f2f2f7; letter-spacing: 0.5px; }
-.done-stats { font-size: 14px; color: #7c6cff; }
+.done-title { font-size: 26px; color: var(--text); letter-spacing: 0.5px; }
+.done-stats { font-size: 14px; color: var(--accent); }
 .again {
   margin-top: 6px;
   font: inherit;
   font-size: 14px;
-  color: #fff;
-  background: rgba(124, 108, 255, 0.25);
-  border: 1px solid rgba(124, 108, 255, 0.5);
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
   border-radius: 10px;
   padding: 8px 20px;
   cursor: pointer;
   transition: background 0.2s;
 }
-.again:hover { background: rgba(124, 108, 255, 0.45); }
+.again:hover { background: color-mix(in srgb, var(--accent) 45%, transparent); }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }

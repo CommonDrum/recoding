@@ -1,0 +1,80 @@
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 120px 28px 64px;
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+.head { margin-bottom: 44px; }
+.title {
+  margin: 0 0 8px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text);
+}
+.subtitle { margin: 0; font-size: 15px; color: var(--text-dim); }
+.state { margin-left: 4px; font-size: 13px; }
+.state.ok { color: var(--accent); }
+.state.error { color: var(--error); }
+
+.setting-head { margin-bottom: 20px; }
+.setting-title { margin: 0 0 6px; font-size: 18px; color: var(--text); }
+.setting-desc { margin: 0; font-size: 14px; color: var(--text-dim); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  font: inherit;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 18px 50px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 20px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.preview .ln { opacity: 0.4; font-size: 12px; }
+.check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.meta { padding: 16px 18px 18px; border-top: 1px solid var(--border); }
+.name-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.name { font-size: 15px; font-weight: 600; color: var(--text); }
+.origin { font-size: 11px; color: var(--text-dim); opacity: 0.8; }
+.blurb { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-dim); }

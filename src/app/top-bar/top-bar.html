@@ -1,12 +1,16 @@
 <nav class="bar">
-  <button type="button" class="brand" (click)="open('home')">
+  <a class="brand" routerLink="/">
     <span class="mark">&lt;/&gt;</span>
     <span class="name">recoding</span>
-  </button>
+  </a>
 
   <div class="links">
     @for (link of links; track link.id) {
-      <button type="button" class="link" (click)="open(link.id)">{{ link.label }}</button>
+      @if (link.route) {
+        <a class="link" [routerLink]="link.route" routerLinkActive="active">{{ link.label }}</a>
+      } @else {
+        <button type="button" class="link" (click)="open(link.id)">{{ link.label }}</button>
+      }
     }
     <button type="button" class="login" (click)="login()">Log in</button>
   </div>

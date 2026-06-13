@@ -1,0 +1,21 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { PreferencesService } from '../preferences.service';
+import { THEMES, ThemeId } from '../preferences';
+
+@Component({
+  selector: 'app-preferences-page',
+  templateUrl: './preferences-page.html',
+  styleUrl: './preferences-page.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PreferencesPage {
+  private readonly prefs = inject(PreferencesService);
+
+  protected readonly themes = THEMES;
+  protected readonly current = this.prefs.theme;
+  protected readonly status = this.prefs.status;
+
+  protected select(id: ThemeId): void {
+    this.prefs.setTheme(id);
+  }
+}
