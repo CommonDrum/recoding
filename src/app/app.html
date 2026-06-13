@@ -1,31 +1,5 @@
 <div class="stage">
-  <div class="ide">
-    <div class="titlebar">
-      <span class="dot red"></span>
-      <span class="dot yellow"></span>
-      <span class="dot green"></span>
-      <span class="filename">quickSort.ts</span>
-      <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
-      <button class="restart" (click)="restart()">restart</button>
-    </div>
-    <div class="editor">
-      @for (line of lines; track $index) {
-        <div class="row">
-          <span class="ln">{{ $index + 1 }}</span>
-          <span class="src">
-            @for (t of line; track t.i) {
-              <span class="ch"
-                    [class.correct]="states()[t.i] === true"
-                    [class.incorrect]="states()[t.i] === false"
-                    [class.caret]="pos() === t.i"
-                    [class.nl]="t.ch === '\n'">{{ display(t.ch) }}</span>
-            }
-          </span>
-        </div>
-      }
-    </div>
-    <div class="hint">type the code · <kbd>Esc</kbd> to restart</div>
-  </div>
+  <code-typer [code]="snippet" filename="quickSort.ts" />
 </div>
 
 <router-outlet />
