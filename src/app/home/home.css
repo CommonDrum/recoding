@@ -1,17 +1,67 @@
+/* one shared container — nothing stretches edge-to-edge on wide screens */
 .page {
+  max-width: var(--container, 1180px);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 40px 28px 140px; /* bottom reserves the fixed ad footprint */
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  box-sizing: border-box;
-  /* clear the fixed top-bar; reserve room for the fixed bottom ad bar */
-  padding: 84px 24px 160px;
-  gap: 20px;
+  gap: 40px; /* consistent vertical rhythm between sections */
 }
 
-/* editor centred in the band left between the context strip and the ad */
-.stage {
-  flex: 1;
+/* ── title block: badge + filename ─────────────────────────────────────── */
+.intro {
   display: flex;
   align-items: center;
+  gap: 12px;
+}
+.lang {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  padding: 4px 11px;
+  border-radius: 8px;
+}
+.filename {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text);
+}
+
+/* ── hero: the typing panel is the focal point ─────────────────────────── */
+.hero {
+  display: flex;
   justify-content: center;
+}
+
+/* ── demoted "about this snippet" paragraph ────────────────────────────── */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.about-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.about-text {
+  margin: 0;
+  max-width: 66ch; /* comfortable reading measure */
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .page { padding: 28px 16px 130px; gap: 32px; }
+  .filename { font-size: 22px; }
 }

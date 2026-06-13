@@ -13,7 +13,10 @@
           <span class="tab-dot"></span>
           <span class="filename">{{ filename() }}</span>
         </span>
-        <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
+        <span class="stats">
+          <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
+          <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
+        </span>
         <button type="button" class="icon" (click)="muted.set(!muted())">{{ muted() ? '🔇' : '🔊' }}</button>
         <button type="button" class="restart" (click)="restart()">restart</button>
       </div>
@@ -23,7 +26,10 @@
         <span class="prompt">
           <span class="user">recoding@dev</span><span class="punc">:</span><span class="path">~</span><span class="punc">$</span> vim {{ filename() }}
         </span>
-        <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
+        <span class="stats">
+          <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
+          <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
+        </span>
         <button type="button" class="icon" (click)="muted.set(!muted())">{{ muted() ? '🔇' : '🔊' }}</button>
         <button type="button" class="restart" (click)="restart()">restart</button>
       </div>
@@ -34,7 +40,10 @@
         <span class="dot yellow"></span>
         <span class="dot green"></span>
         <span class="filename">{{ filename() }}</span>
-        <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
+        <span class="stats">
+          <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
+          <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
+        </span>
         <button type="button" class="icon" (click)="muted.set(!muted())">{{ muted() ? '🔇' : '🔊' }}</button>
         <button type="button" class="restart" (click)="restart()">restart</button>
       </div>
@@ -81,7 +90,10 @@
     <div class="done">
       <div class="done-title">nice work.</div>
       <div class="done-stats">{{ wpm() }} wpm · {{ accuracy() }}% clean</div>
-      <button type="button" class="again" (click)="restart()">go again</button>
+      <button mat-flat-button type="button" (click)="restart()">
+        <mat-icon>replay</mat-icon>
+        go again
+      </button>
     </div>
   }
 </div>

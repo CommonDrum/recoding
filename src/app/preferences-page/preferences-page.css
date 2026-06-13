@@ -15,7 +15,21 @@
   color: var(--text);
 }
 .subtitle { margin: 0; font-size: 15px; color: var(--text-dim); }
-.state { margin-left: 4px; font-size: 13px; }
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+.state-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--text-dim);
+}
+.state-icon.ok { color: var(--accent); }
+.state-icon.error { color: var(--error); }
+.state { font-size: 13px; color: var(--text-dim); }
 .state.ok { color: var(--accent); }
 .state.error { color: var(--error); }
 
@@ -30,6 +44,7 @@
 }
 
 .card {
+  position: relative; /* contain the Material ripple */
   display: flex;
   flex-direction: column;
   text-align: left;
@@ -69,8 +84,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
+}
+.check mat-icon {
+  font-size: 15px;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
 }
 
 /* editor-window option previews */

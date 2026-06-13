@@ -1,16 +1,25 @@
-<div class="page">
-  <code-explainer [lesson]="lesson" [dimmed]="focusMode()" />
+<main class="page">
+  <!-- title block: language badge + filename -->
+  <header class="intro">
+    <span class="lang">{{ lesson.language }}</span>
+    <h1 class="filename">{{ lesson.filename }}</h1>
+  </header>
 
-  <div class="stage">
+  <!-- the hero: the typing panel -->
+  <section class="hero">
     <code-typer
       [code]="lesson.code"
       [filename]="lesson.filename"
       [language]="lesson.langId"
       [windowStyle]="editorStyle()"
-      (started)="focusMode.set(true)"
-      (stopped)="focusMode.set(false)"
     />
-  </div>
-</div>
+  </section>
+
+  <!-- demoted secondary context, below the panel -->
+  <section class="about" aria-label="About this snippet">
+    <h2 class="about-title">About this snippet</h2>
+    <p class="about-text">{{ lesson.summary }}</p>
+  </section>
+</main>
 
 <ad-slot />

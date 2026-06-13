@@ -1,20 +1,23 @@
 <main class="page">
   <header class="head">
     <h1 class="title">Preferences</h1>
-    <p class="subtitle">
-      Tune how recoding looks and feels.
+    <p class="subtitle">Tune how recoding looks and feels.</p>
+    <div class="status">
       @switch (status()) {
         @case ('loading') {
-          <span class="state">· syncing…</span>
+          <mat-icon class="state-icon">sync</mat-icon>
+          <span class="state">syncing…</span>
         }
         @case ('error') {
-          <span class="state error">· offline — showing defaults, changes may not be saved</span>
+          <mat-icon class="state-icon error">cloud_off</mat-icon>
+          <span class="state error">offline — showing defaults, changes may not be saved</span>
         }
         @default {
-          <span class="state ok">· synced</span>
+          <mat-icon class="state-icon ok">cloud_done</mat-icon>
+          <span class="state ok">synced</span>
         }
       }
-    </p>
+    </div>
   </header>
 
   <section class="setting">
@@ -28,6 +31,7 @@
         <button
           type="button"
           class="card"
+          matRipple
           [class.selected]="current() === t.id"
           (click)="select(t.id)"
         >
@@ -37,7 +41,9 @@
               <span [style.color]="t.swatch.keyword">const</span><span [style.color]="t.swatch.text"> sum </span><span [style.color]="t.swatch.accent">= </span><span [style.color]="t.swatch.fn">add</span><span [style.color]="t.swatch.text">(</span><span [style.color]="t.swatch.string">"a"</span><span [style.color]="t.swatch.text">);</span>
             </span>
             @if (current() === t.id) {
-              <span class="check" [style.background]="t.swatch.accent" [style.color]="t.swatch.bg">✓</span>
+              <span class="check" [style.background]="t.swatch.accent" [style.color]="t.swatch.bg">
+                <mat-icon>check</mat-icon>
+              </span>
             }
           </div>
           <div class="meta">
@@ -63,6 +69,7 @@
         <button
           type="button"
           class="card"
+          matRipple
           [class.selected]="currentStyle() === s.id"
           (click)="selectStyle(s.id)"
         >

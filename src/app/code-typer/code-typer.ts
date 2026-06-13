@@ -10,6 +10,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { highlightTokens } from '../highlighter';
 import { EditorStyle } from '../preferences';
 
@@ -20,6 +22,7 @@ interface Tok {
 
 @Component({
   selector: 'code-typer',
+  imports: [MatButtonModule, MatIconModule],
   templateUrl: './code-typer.html',
   styleUrl: './code-typer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,7 +114,9 @@ export class CodeTyper {
   });
 
   protected display(ch: string): string {
-    return ch === '\n' ? '↵' : ch === '' ? ' ' : ch;
+    // newline / end sentinel render as a space — the line numbers convey structure,
+    // so no ↵ clutter; the space still gives the caret a slot at line end
+    return ch === '\n' || ch === '' ? ' ' : ch;
   }
 
   /** full class list for a character: syntax token + typing state + caret */

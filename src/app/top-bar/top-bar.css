@@ -1,27 +1,31 @@
+:host {
+  display: block;
+}
+
 .bar {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
+  z-index: 50;
+  background: color-mix(in srgb, var(--bg-2) 78%, transparent);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(8px);
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* contents share the same max-width + padding as the page body */
+.bar-inner {
+  max-width: var(--container, 1180px);
+  margin: 0 auto;
+  padding: 12px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 32px;
-  background: color-mix(in srgb, var(--bg-2) 55%, transparent);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
   text-decoration: none;
 }
 .mark {
@@ -32,6 +36,7 @@
 }
 .name {
   font-size: 16.5px;
+  font-weight: 500;
   letter-spacing: 0.5px;
   color: var(--text);
 }
@@ -39,47 +44,24 @@
 .links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
 }
 
-.link {
-  font: inherit;
-  font-size: 14px;
-  color: var(--text-dim);
-  background: none;
-  border: 0;
-  padding: 8px 14px;
-  border-radius: 9px;
-  cursor: pointer;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  transition: color 0.2s ease, background 0.2s ease;
-}
-.link:hover,
-.link.active {
+/* current page: brighter label + a small underline */
+.active-link {
   color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
+/* the only accent-coloured element up here */
 .login {
-  font: inherit;
-  font-size: 14px;
   margin-left: 6px;
-  color: var(--text);
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  padding: 8px 18px;
-  border-radius: 9px;
-  cursor: pointer;
-  transition: background 0.2s ease, box-shadow 0.2s ease;
-}
-.login:hover {
-  background: color-mix(in srgb, var(--accent) 40%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-@media (max-width: 520px) {
-  .bar { padding: 14px 16px; }
-  .link { padding: 8px 10px; }
+@media (max-width: 560px) {
+  .bar-inner { padding: 10px 16px; }
+  .links { gap: 6px; }
 }

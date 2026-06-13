@@ -13,8 +13,17 @@ html {
         primary: mat.$azure-palette,
         tertiary: mat.$blue-palette,
       ),
-      typography: Roboto,
+      typography: 'JetBrains Mono',
       density: 0,
+    )
+  );
+}
+
+/* keep the top-bar text buttons subtle rather than the loud default accent label */
+.app-nav {
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--text-dim),
     )
   );
 }
