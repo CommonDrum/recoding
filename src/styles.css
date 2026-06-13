@@ -151,6 +151,9 @@
   color-scheme: dark;
   --mat-sys-primary: var(--accent);
   --mat-sys-on-primary: var(--bg-2);
+  /* FABs (the login button) fill from the *-container tokens, not primary */
+  --mat-sys-primary-container: var(--accent);
+  --mat-sys-on-primary-container: var(--bg-2);
   --mat-sys-surface: var(--surface);
   --mat-sys-surface-container: var(--surface-2);
   --mat-sys-surface-container-high: var(--surface-2);

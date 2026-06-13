@@ -6,12 +6,14 @@ import {
   ElementRef,
   input,
   linkedSignal,
+  OnDestroy,
   output,
   signal,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { highlightTokens } from '../highlighter';
 import { EditorStyle } from '../preferences';
 
@@ -22,7 +24,7 @@ interface Tok {
 
 @Component({
   selector: 'code-typer',
-  imports: [MatButtonModule, MatIconModule],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule],
   templateUrl: './code-typer.html',
   styleUrl: './code-typer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +32,7 @@ interface Tok {
     '(window:keydown)': 'onKey($event)',
   },
 })
-export class CodeTyper {
+export class CodeTyper implements OnDestroy {
   readonly code = input.required<string>();
   readonly filename = input('untitled.ts');
   readonly language = input('plain');
@@ -53,6 +55,15 @@ export class CodeTyper {
   protected readonly start = linkedSignal(() => (this.code(), 0));
   protected readonly streak = signal(0);
   protected readonly muted = signal(false);
+
+  // cumulative tallies for accuracy — count every real keystroke, including ones
+  // later corrected, so the figure can't be inflated by backspacing mistakes away
+  protected readonly keystrokes = linkedSignal(() => (this.code(), 0));
+  protected readonly mistakes = linkedSignal(() => (this.code(), 0));
+
+  // ticks ~twice a second while typing so wpm stays live between keystrokes
+  private readonly nowTick = linkedSignal(() => (this.code(), 0));
+  private timer?: ReturnType<typeof setInterval>;
 
   private ac?: AudioContext;
 
@@ -78,7 +89,6 @@ export class CodeTyper {
   });
 
   protected readonly correct = computed(() => this.states().filter((s) => s === true).length);
-  protected readonly errors = computed(() => this.states().filter((s) => s === false).length);
   protected readonly progress = computed(() => this.pos() / this.code().length);
   protected readonly finished = computed(() => this.pos() >= this.code().length);
   protected readonly inFlow = computed(() => this.streak() >= 8);
@@ -102,15 +112,17 @@ export class CodeTyper {
   protected readonly percent = computed(() => Math.round(this.progress() * 100));
 
   protected readonly accuracy = computed(() => {
-    const done = this.correct() + this.errors();
-    return done ? Math.round((this.correct() / done) * 100) : 100;
+    const k = this.keystrokes();
+    return k ? Math.round(((k - this.mistakes()) / k) * 100) : 100;
   });
 
   protected readonly wpm = computed(() => {
+    this.nowTick(); // live dependency: recompute on each timer tick, not just keystrokes
     const start = this.start();
     if (!start) return 0;
+    // net WPM: correctly-typed characters / 5 over elapsed minutes (5 chars ≈ 1 word)
     const mins = (Date.now() - start) / 60000;
-    return mins ? Math.round(this.correct() / 5 / mins) : 0;
+    return mins > 0 ? Math.round(this.correct() / 5 / mins) : 0;
   });
 
   protected display(ch: string): string {
@@ -131,10 +143,13 @@ export class CodeTyper {
   }
 
   protected restart(): void {
+    this.stopTimer();
     this.pos.set(0);
     this.states.set(new Array(this.code().length).fill(undefined));
     this.streak.set(0);
     this.start.set(0);
+    this.keystrokes.set(0);
+    this.mistakes.set(0);
     this.stopped.emit();
   }
 
@@ -171,9 +186,12 @@ export class CodeTyper {
     if (!this.start()) {
       this.start.set(Date.now());
       this.started.emit(); // first keystroke → parent enters focus mode
+      this.startTimer(); // begin live wpm ticking
     }
 
     const ok = typed === code[p];
+    this.keystrokes.update((k) => k + 1);
+    if (!ok) this.mistakes.update((m) => m + 1);
     const s = [...this.states()];
     s[p] = ok;
 
@@ -195,7 +213,30 @@ export class CodeTyper {
     }
     this.states.set(s);
     this.pos.set(np);
-    if (np >= code.length) this.stopped.emit(); // finished → leave focus mode
+    if (np >= code.length) {
+      this.stopTimer(); // freeze final wpm
+      this.stopped.emit(); // finished → leave focus mode
+    }
+  }
+
+  /** keep wpm live while typing; stops itself at the finish line */
+  private startTimer(): void {
+    if (this.timer) return;
+    this.timer = setInterval(() => {
+      this.nowTick.update((v) => v + 1);
+      if (this.finished()) this.stopTimer();
+    }, 500);
+  }
+
+  private stopTimer(): void {
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = undefined;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.stopTimer();
   }
 
   /**

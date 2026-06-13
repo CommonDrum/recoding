@@ -7,8 +7,6 @@
   top: 0;
   z-index: 50;
   height: var(--topbar-h);
-  background: color-mix(in srgb, var(--bg-2) 78%, transparent);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(8px);
   font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -46,24 +44,30 @@
 .links {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
 }
 
-/* current page: brighter label + a small underline */
-.active-link {
+/* icon-only nav: muted by default, brighten on hover */
+.links a mat-icon,
+.links button:not(.login) mat-icon {
+  color: var(--text-dim);
+  transition: color 0.2s ease;
+}
+.links a:hover mat-icon,
+.links button:not(.login):hover mat-icon {
   color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
-  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
-/* the only accent-coloured element up here */
+/* current page: accent icon */
+.active-link mat-icon {
+  color: var(--accent);
+}
+
+/* the only accent-coloured element up here (filled mini-fab) */
 .login {
-  margin-left: 6px;
+  margin-left: 8px;
 }
 
 @media (max-width: 560px) {
-  .bar-inner { padding: 10px 16px; }
-  .links { gap: 6px; }
+  .bar-inner { padding: 0 12px; }
 }

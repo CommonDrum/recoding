@@ -1,11 +1,5 @@
 <main class="page">
-  <!-- title block: language badge + filename -->
-  <header class="intro">
-    <span class="lang">{{ lesson.language }}</span>
-    <h1 class="filename">{{ lesson.filename }}</h1>
-  </header>
-
-  <!-- the hero: the typing panel -->
+  <!-- the hero: the typing panel (the filename in its title bar conveys the rest) -->
   <section class="hero">
     <code-typer
       [code]="lesson.code"

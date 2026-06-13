@@ -26,8 +26,8 @@
 .titlebar {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 16px 22px;
+  gap: 7px;
+  padding: 7px 14px;
   border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.02);
 }
@@ -37,30 +37,18 @@
 .dot.yellow { background: #febc2e; }
 .dot.green { background: #28c840; }
 
-.filename { margin-left: 9px; font-size: 14.5px; color: var(--text-dim); }
+.filename { margin-left: 9px; font-size: 21.5px; color: var(--text-dim); font-weight: 600; }
 
-/* live feedback: value bright, label small + muted (neutral, not accent) */
-.stats { margin-left: auto; display: flex; align-items: baseline; gap: 16px; }
+/* live feedback: quiet and stable — tabular numerals so the width never jitters
+   as values update, so it reads as ambient feedback rather than a distraction */
+.stats { margin-left: auto; display: flex; align-items: baseline; gap: 14px; }
 .stat { display: inline-flex; align-items: baseline; gap: 4px; }
-.stat-val { font-size: 17px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat-val { font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .stat-label { font-size: 11px; font-weight: 500; color: var(--text-dim); letter-spacing: 0.5px; }
 
-.icon, .restart {
-  font: inherit;
-  font-size: 12px;
-  color: var(--text-dim);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 10px;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-.icon { padding: 4px 8px; }
-.icon:hover, .restart:hover {
-  color: var(--text);
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
-}
+/* editor controls (mute / restart) — Material icon buttons, muted by default */
+.ctl .mat-icon { color: var(--text-dim); transition: color 0.2s ease; }
+.ctl:hover .mat-icon { color: var(--text); }
 
 .editor {
   position: relative;
@@ -224,7 +212,7 @@
   border-right: 1px solid var(--border);
 }
 .tb-editor .tab-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.tb-editor .filename { margin-left: 0; }
+.tb-editor .filename { margin-left: 0; font-size: xx-large; }
 
 .statusbar {
   display: flex;
@@ -248,7 +236,7 @@
 /* Terminal · vim frame */
 .chrome-terminal { border-radius: 6px; }
 .tb-terminal {
-  padding: 12px 18px;
+  padding: 7px 18px;
   background: var(--bg-2);
 }
 .tb-terminal .prompt { font-size: 14px; color: var(--text-dim); }

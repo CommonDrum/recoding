@@ -12,30 +12,6 @@
   overflow: hidden;
 }
 
-/* ── title block: badge + filename ─────────────────────────────────────── */
-.intro {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.lang {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
-  padding: 4px 11px;
-  border-radius: 8px;
-}
-.filename {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  color: var(--text);
-}
-
 /* ── hero: the typing panel is the focal point, takes the free space ───── */
 .hero {
   flex: 1;
@@ -69,5 +45,4 @@
 
 @media (max-width: 560px) {
   .page { padding: 16px 16px; gap: 14px; }
-  .filename { font-size: 22px; }
 }

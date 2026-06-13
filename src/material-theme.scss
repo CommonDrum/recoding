@@ -28,6 +28,11 @@ html {
   );
 }
 
+/* compact icon buttons inside the editor chrome so the title bar stays tight */
+code-typer {
+  @include mat.icon-button-density(-2);
+}
+
 body {
   // Default the application to a light color theme. This can be changed to
   // `dark` to enable the dark color theme, or to `light dark` to defer to the
