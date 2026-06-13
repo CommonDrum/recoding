@@ -3,10 +3,13 @@
   max-width: var(--container, 1180px);
   margin: 0 auto;
   box-sizing: border-box;
-  padding: 40px 28px 140px; /* bottom reserves the fixed ad footprint */
+  /* fill exactly the space between the fixed top bar and ad bar — never scroll */
+  height: calc(100dvh - var(--topbar-h) - var(--adbar-h));
+  padding: 22px 28px;
   display: flex;
   flex-direction: column;
-  gap: 40px; /* consistent vertical rhythm between sections */
+  gap: 18px;
+  overflow: hidden;
 }
 
 /* ── title block: badge + filename ─────────────────────────────────────── */
@@ -33,9 +36,12 @@
   color: var(--text);
 }
 
-/* ── hero: the typing panel is the focal point ─────────────────────────── */
+/* ── hero: the typing panel is the focal point, takes the free space ───── */
 .hero {
+  flex: 1;
+  min-height: 0; /* allow the editor to scroll internally instead of the page */
   display: flex;
+  align-items: center;
   justify-content: center;
 }
 
@@ -43,11 +49,11 @@
 .about {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 .about-title {
   margin: 0;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -55,13 +61,13 @@
 }
 .about-text {
   margin: 0;
-  max-width: 66ch; /* comfortable reading measure */
-  font-size: 15.5px;
-  line-height: 1.7;
+  max-width: 70ch; /* comfortable reading measure */
+  font-size: 14.5px;
+  line-height: 1.6;
   color: var(--text);
 }
 
 @media (max-width: 560px) {
-  .page { padding: 28px 16px 130px; gap: 32px; }
+  .page { padding: 16px 16px; gap: 14px; }
   .filename { font-size: 22px; }
 }

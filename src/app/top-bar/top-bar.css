@@ -6,6 +6,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
+  height: var(--topbar-h);
   background: color-mix(in srgb, var(--bg-2) 78%, transparent);
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   backdrop-filter: blur(8px);
@@ -15,8 +16,9 @@
 /* contents share the same max-width + padding as the page body */
 .bar-inner {
   max-width: var(--container, 1180px);
+  height: 100%;
   margin: 0 auto;
-  padding: 12px 28px;
+  padding: 0 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;

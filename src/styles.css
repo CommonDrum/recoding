@@ -9,6 +9,9 @@
 :root {
   /* one shared content width so nothing stretches edge-to-edge on wide screens */
   --container: 1180px;
+  /* fixed chrome heights so the home view can fit the viewport without scrolling */
+  --topbar-h: 56px;
+  --adbar-h: 112px;
 }
 
 :root,

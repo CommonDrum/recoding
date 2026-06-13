@@ -8,9 +8,9 @@
   justify-content: center;
   align-items: center;
   /* reserve the full footprint up front so nothing shifts when an ad loads */
-  height: 122px;
+  height: var(--adbar-h);
   box-sizing: border-box;
-  padding: 16px;
+  padding: 11px 16px;
   background: color-mix(in srgb, var(--bg-2) 70%, transparent);
   border-top: 1px solid var(--border);
   backdrop-filter: blur(8px);

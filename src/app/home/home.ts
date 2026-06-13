@@ -19,12 +19,9 @@ export class Home {
     language: 'TypeScript',
     langId: 'typescript',
     summary:
-      'A classic divide-and-conquer sort, first described by Tony Hoare in 1959. It picks a pivot, ' +
-      'splits the remaining values into those smaller and larger than it, then recursively sorts each ' +
-      'side and stitches the results back together. This version favours clarity over raw speed — filter ' +
-      'expresses the partition declaratively, the recursion mirrors the problem, and the spread operator ' +
-      'avoids mutating the input. In real code you would reach for the built-in sort, but typing it out ' +
-      'drills the shape of recursive decomposition you will reuse everywhere.',
+      'Divide-and-conquer sort (Hoare, 1959): pick a pivot, partition the rest into smaller and larger, ' +
+      'then recurse on each side. This form favours clarity — declarative filter, recursion, and spread ' +
+      'over in-place swaps.',
     code: `function quickSort(arr) {
   if (arr.length <= 1) return arr;
   const pivot = arr[0];

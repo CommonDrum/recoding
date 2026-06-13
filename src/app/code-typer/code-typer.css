@@ -1,6 +1,9 @@
 .ide {
   position: relative;
   width: min(1040px, 94vw);
+  max-height: 100%; /* never exceed the hero band, so the page never scrolls */
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -61,11 +64,13 @@
 
 .editor {
   position: relative;
-  padding: 34px 0 28px;
-  font-size: 24px;
+  padding: 28px 0 24px;
+  font-size: 23px;
   line-height: 1.6;
-  /* bounded viewport that scrolls in both axes so nothing is ever clipped */
-  max-height: 58vh;
+  /* takes the free space inside the panel and scrolls internally if a snippet
+     is taller than the viewport — the page itself never scrolls */
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
