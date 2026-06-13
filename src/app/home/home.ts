@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CodeTyper } from '../code-typer/code-typer';
 import { CodeExplainer } from '../code-explainer/code-explainer';
+import { AdSlot } from '../ad-slot/ad-slot';
 import { Lesson } from '../lesson';
 import { PreferencesService } from '../preferences.service';
 
 @Component({
   selector: 'app-home',
-  imports: [CodeTyper, CodeExplainer],
+  imports: [CodeTyper, CodeExplainer, AdSlot],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
-  protected readonly contextOpen = signal(true);
+  /** true while the user is mid-attempt — dissolves the context for focus */
+  protected readonly focusMode = signal(false);
   protected readonly editorStyle = inject(PreferencesService).editorStyle;
 
   protected readonly lesson: Lesson = {
@@ -25,6 +27,12 @@ export class Home {
       'Sorts an array of numbers from smallest to largest by repeatedly picking a "pivot", splitting the rest into items below and above it, then sorting each side.',
     rationale:
       'It favours readability over raw speed: filter() expresses the partition declaratively, recursion mirrors the problem definition, and the spread operator stitches the pieces back together. In production you would reach for the built-in sort, but this shape teaches how recursive decomposition works.',
+    points: [
+      'Classic divide-and-conquer sort — Tony Hoare, 1959.',
+      'Pick a pivot, split the rest into smaller / larger, then recurse.',
+      'Written for clarity: filter + recursion + spread over raw speed.',
+      'Carries over to work: recursion, declarative filtering, immutable updates.',
+    ],
     patterns: [
       {
         name: 'Divide & conquer',

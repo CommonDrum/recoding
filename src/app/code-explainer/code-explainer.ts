@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { Lesson } from '../lesson';
 
 @Component({
@@ -9,9 +9,6 @@ import { Lesson } from '../lesson';
 })
 export class CodeExplainer {
   readonly lesson = input.required<Lesson>();
-  readonly open = model(true);
-
-  protected toggle(): void {
-    this.open.update((v) => !v);
-  }
+  /** when true (typing in progress) the context dissolves away */
+  readonly dimmed = input(false);
 }

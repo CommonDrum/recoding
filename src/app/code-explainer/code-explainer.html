@@ -1,50 +1,13 @@
 @let l = lesson();
 
-<aside class="drawer" [class.open]="open()">
-  <button
-    type="button"
-    class="handle"
-    (click)="toggle()"
-    [attr.aria-expanded]="open()"
-    aria-label="Toggle code context"
-  >
-    <span class="chev">{{ open() ? '›' : '‹' }}</span>
-    <span class="tab-label">CONTEXT</span>
-  </button>
-
-  <div class="panel">
-    <header class="head">
-      <span class="lang">{{ l.language }}</span>
-      <span class="file">{{ l.filename }}</span>
-    </header>
-
-    <section class="block">
-      <h3 class="label">Where it's from</h3>
-      <p class="body">{{ l.source }}</p>
-    </section>
-
-    <section class="block">
-      <h3 class="label">What it does</h3>
-      <p class="body">{{ l.purpose }}</p>
-    </section>
-
-    <section class="block">
-      <h3 class="label">Why it's written this way</h3>
-      <p class="body">{{ l.rationale }}</p>
-    </section>
-
-    <section class="block">
-      <h3 class="label">Patterns to take to work</h3>
-      <ul class="patterns">
-        @for (p of l.patterns; track p.name) {
-          <li class="pattern">
-            <span class="pname">{{ p.name }}</span>
-            <span class="pnote">{{ p.note }}</span>
-          </li>
-        }
-      </ul>
-    </section>
-
-    <footer class="foot">Read it · type it · reach for it on the job.</footer>
+<div class="context" [class.dimmed]="dimmed()">
+  <div class="meta">
+    <span class="lang">{{ l.language }}</span>
+    <span class="file">{{ l.filename }}</span>
   </div>
-</aside>
+  <ul class="points">
+    @for (p of l.points; track p) {
+      <li class="point">{{ p }}</li>
+    }
+  </ul>
+</div>

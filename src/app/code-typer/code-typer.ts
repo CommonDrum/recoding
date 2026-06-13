@@ -6,6 +6,7 @@ import {
   ElementRef,
   input,
   linkedSignal,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -32,6 +33,11 @@ export class CodeTyper {
   readonly language = input('plain');
   /** purely cosmetic window chrome around the typing area */
   readonly windowStyle = input<EditorStyle>('macos');
+
+  /** fires on the first keystroke of an attempt — parent can enter focus mode */
+  readonly started = output<void>();
+  /** fires when the attempt ends (completed or reset) — parent can leave focus mode */
+  readonly stopped = output<void>();
 
   /** one token-type per character, for syntax colouring */
   protected readonly tokens = computed(() => highlightTokens(this.code(), this.language()));
@@ -124,6 +130,7 @@ export class CodeTyper {
     this.states.set(new Array(this.code().length).fill(undefined));
     this.streak.set(0);
     this.start.set(0);
+    this.stopped.emit();
   }
 
   protected onKey(e: KeyboardEvent): void {
@@ -156,7 +163,10 @@ export class CodeTyper {
     if (typed === null || p >= code.length) return;
 
     e.preventDefault();
-    if (!this.start()) this.start.set(Date.now());
+    if (!this.start()) {
+      this.start.set(Date.now());
+      this.started.emit(); // first keystroke → parent enters focus mode
+    }
 
     const ok = typed === code[p];
     const s = [...this.states()];
@@ -180,6 +190,7 @@ export class CodeTyper {
     }
     this.states.set(s);
     this.pos.set(np);
+    if (np >= code.length) this.stopped.emit(); // finished → leave focus mode
   }
 
   /**

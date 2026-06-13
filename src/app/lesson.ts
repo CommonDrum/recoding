@@ -19,5 +19,7 @@ export interface Lesson {
   rationale: string;
   /** patterns a reader can reuse on the job */
   patterns: Pattern[];
+  /** a few short context lines shown above the editor (dissolve when typing starts) */
+  points: string[];
   code: string;
 }

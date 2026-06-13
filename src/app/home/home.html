@@ -1,12 +1,16 @@
-<div class="stage" [class.shifted]="contextOpen()">
-  <div class="workspace">
+<div class="page">
+  <code-explainer [lesson]="lesson" [dimmed]="focusMode()" />
+
+  <div class="stage">
     <code-typer
       [code]="lesson.code"
       [filename]="lesson.filename"
       [language]="lesson.langId"
       [windowStyle]="editorStyle()"
+      (started)="focusMode.set(true)"
+      (stopped)="focusMode.set(false)"
     />
   </div>
 </div>
 
-<code-explainer [lesson]="lesson" [(open)]="contextOpen" />
+<ad-slot />
