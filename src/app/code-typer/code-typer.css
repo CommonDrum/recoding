@@ -1,6 +1,6 @@
 .ide {
   position: relative;
-  width: min(720px, 90vw);
+  width: min(860px, 92vw);
   background: rgba(20, 20, 28, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
@@ -9,6 +9,9 @@
   overflow: hidden;
   transition: box-shadow 0.6s ease, border-color 0.6s ease;
   font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-variant-ligatures: contextual;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 /* the room warms up a little as you find your flow — never loud */
 .ide.glow {
@@ -19,19 +22,19 @@
 .titlebar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 14px 18px;
+  gap: 9px;
+  padding: 16px 22px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   background: rgba(255, 255, 255, 0.02);
 }
 
-.dot { width: 12px; height: 12px; border-radius: 50%; }
+.dot { width: 13px; height: 13px; border-radius: 50%; }
 .dot.red { background: #ff5f57; }
 .dot.yellow { background: #febc2e; }
 .dot.green { background: #28c840; }
 
-.filename { margin-left: 8px; font-size: 13px; color: rgba(255, 255, 255, 0.5); }
-.stats { margin-left: auto; font-size: 13px; color: #7c6cff; letter-spacing: 0.3px; }
+.filename { margin-left: 9px; font-size: 14.5px; color: rgba(255, 255, 255, 0.5); }
+.stats { margin-left: auto; font-size: 14.5px; color: #7c6cff; letter-spacing: 0.3px; }
 
 .icon, .restart {
   font: inherit;
@@ -49,20 +52,28 @@
 
 .editor {
   position: relative;
-  padding: 26px 0 22px;
-  font-size: 17px;
-  line-height: 1.7;
+  padding: 36px 0 30px;
+  font-size: 23px;
+  line-height: 1.85;
 }
 
-.row { display: flex; }
+.row {
+  display: flex;
+  position: relative;
+  transition: background 0.25s ease;
+}
+/* highlight the line the caret sits on — subtle, like a real editor */
+.row.active { background: rgba(124, 108, 255, 0.06); }
+.row.active .ln { color: rgba(124, 108, 255, 0.75); }
 
 .ln {
-  width: 48px;
+  width: 60px;
   flex: none;
   text-align: right;
-  padding-right: 18px;
+  padding-right: 24px;
   color: rgba(255, 255, 255, 0.2);
   user-select: none;
+  transition: color 0.25s ease;
 }
 
 .src { white-space: pre; }

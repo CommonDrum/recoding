@@ -1,0 +1,13 @@
+<nav class="bar">
+  <button type="button" class="brand" (click)="open('home')">
+    <span class="mark">&lt;/&gt;</span>
+    <span class="name">recoding</span>
+  </button>
+
+  <div class="links">
+    @for (link of links; track link.id) {
+      <button type="button" class="link" (click)="open(link.id)">{{ link.label }}</button>
+    }
+    <button type="button" class="login" (click)="login()">Log in</button>
+  </div>
+</nav>

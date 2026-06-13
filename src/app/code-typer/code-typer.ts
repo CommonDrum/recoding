@@ -1,24 +1,39 @@
-import { Component, input, signal, computed, linkedSignal, HostListener } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 
-interface Tok { ch: string; i: number; }
+interface Tok {
+  ch: string;
+  i: number;
+}
 
 @Component({
   selector: 'code-typer',
   templateUrl: './code-typer.html',
-  styleUrl: './code-typer.css'
+  styleUrl: './code-typer.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:keydown)': 'onKey($event)',
+  },
 })
 export class CodeTyper {
   readonly code = input.required<string>();
   readonly filename = input('untitled.ts');
 
   // these reset automatically whenever the `code` input changes
-  protected readonly pos = linkedSignal(() => { this.code(); return 0; });
-  protected readonly states = linkedSignal<(boolean | undefined)[]>(
-    () => new Array(this.code().length).fill(undefined)
+  protected readonly pos = linkedSignal(() => (this.code(), 0));
+  protected readonly states = linkedSignal<(boolean | undefined)[]>(() =>
+    new Array(this.code().length).fill(undefined),
   );
-  protected readonly start = linkedSignal(() => { this.code(); return 0; });
+  protected readonly start = linkedSignal(() => (this.code(), 0));
   protected readonly streak = signal(0);
   protected readonly muted = signal(false);
+
   private ac?: AudioContext;
 
   protected readonly lines = computed<Tok[][]>(() => {
@@ -32,57 +47,56 @@ export class CodeTyper {
     return lines;
   });
 
-  protected display = (ch: string) => (ch === '\n' ? '↵' : ch === '' ? ' ' : ch);
-  protected correct = () => this.states().filter(s => s === true).length;
-  protected errors = () => this.states().filter(s => s === false).length;
-  protected progress = () => this.pos() / this.code().length;
-  protected finished = () => this.pos() >= this.code().length;
+  protected readonly correct = computed(() => this.states().filter((s) => s === true).length);
+  protected readonly errors = computed(() => this.states().filter((s) => s === false).length);
+  protected readonly progress = computed(() => this.pos() / this.code().length);
+  protected readonly finished = computed(() => this.pos() >= this.code().length);
+  protected readonly inFlow = computed(() => this.streak() >= 8);
 
-  protected accuracy(): number {
+  protected readonly caretLine = computed(() => {
+    const code = this.code();
+    const p = this.pos();
+    let line = 0;
+    for (let i = 0; i < p && i < code.length; i++) if (code[i] === '\n') line++;
+    return line;
+  });
+
+  protected readonly accuracy = computed(() => {
     const done = this.correct() + this.errors();
     return done ? Math.round((this.correct() / done) * 100) : 100;
-  }
+  });
 
-  protected wpm(): number {
+  protected readonly wpm = computed(() => {
     const start = this.start();
     if (!start) return 0;
     const mins = (Date.now() - start) / 60000;
-    return mins ? Math.round((this.correct() / 5) / mins) : 0;
+    return mins ? Math.round(this.correct() / 5 / mins) : 0;
+  });
+
+  protected display(ch: string): string {
+    return ch === '\n' ? '↵' : ch === '' ? ' ' : ch;
   }
 
-  protected restart() {
+  protected restart(): void {
     this.pos.set(0);
     this.states.set(new Array(this.code().length).fill(undefined));
     this.streak.set(0);
     this.start.set(0);
   }
 
-  private tone(freq: number, gain: number, dur: number, type: OscillatorType) {
-    if (this.muted()) return;
-    const ac = (this.ac ??= new AudioContext());
-    if (ac.state === 'suspended') ac.resume();
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    o.connect(g);
-    g.connect(ac.destination);
-    const t = ac.currentTime;
-    g.gain.setValueAtTime(gain, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.start(t);
-    o.stop(t + dur);
-  }
+  protected onKey(e: KeyboardEvent): void {
+    if (e.key === 'Escape') {
+      this.restart();
+      return;
+    }
 
-  @HostListener('window:keydown', ['$event'])
-  onKey(e: KeyboardEvent) {
-    if (e.key === 'Escape') { this.restart(); return; }
     const code = this.code();
     const p = this.pos();
 
     if (e.key === 'Backspace') {
       if (p > 0) {
         // ctrl/alt + backspace deletes back to the previous word boundary
-        const np = (e.ctrlKey || e.altKey) ? this.wordStart(code, p) : p - 1;
+        const np = e.ctrlKey || e.altKey ? this.wordStart(code, p) : p - 1;
         const s = [...this.states()];
         for (let i = np; i < p; i++) s[i] = undefined;
         this.states.set(s);
@@ -107,7 +121,7 @@ export class CodeTyper {
     s[p] = ok;
 
     if (ok) {
-      this.streak.update(v => v + 1);
+      this.streak.update((v) => v + 1);
       this.tone(360 + Math.min(this.streak(), 24) * 14, 0.05, 0.07, 'sine');
     } else {
       this.streak.set(0);
@@ -132,5 +146,22 @@ export class CodeTyper {
     while (i > 0 && /\s/.test(code[i - 1])) i--;
     while (i > 0 && /\S/.test(code[i - 1])) i--;
     return i === p ? p - 1 : i; // always delete at least one char
+  }
+
+  private tone(freq: number, gain: number, dur: number, type: OscillatorType): void {
+    if (this.muted()) return;
+    const ac = (this.ac ??= new AudioContext());
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    o.connect(g);
+    g.connect(ac.destination);
+    const t = ac.currentTime;
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t);
+    o.stop(t + dur);
   }
 }

@@ -1,0 +1,80 @@
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 32px;
+  background: rgba(11, 11, 16, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.mark {
+  font-size: 14px;
+  font-weight: 700;
+  color: #7c6cff;
+  text-shadow: 0 0 12px rgba(124, 108, 255, 0.5);
+}
+.name {
+  font-size: 16.5px;
+  letter-spacing: 0.5px;
+  color: #f2f2f7;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.link {
+  font: inherit;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.55);
+  background: none;
+  border: 0;
+  padding: 8px 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.login {
+  font: inherit;
+  font-size: 14px;
+  margin-left: 6px;
+  color: #fff;
+  background: rgba(124, 108, 255, 0.22);
+  border: 1px solid rgba(124, 108, 255, 0.45);
+  padding: 8px 18px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.login:hover {
+  background: rgba(124, 108, 255, 0.4);
+  box-shadow: 0 0 18px rgba(124, 108, 255, 0.35);
+}
+
+@media (max-width: 520px) {
+  .bar { padding: 14px 16px; }
+  .link { padding: 8px 10px; }
+}

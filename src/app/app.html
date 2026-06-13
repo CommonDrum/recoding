@@ -1,5 +1,11 @@
-<div class="stage">
-  <code-typer [code]="snippet" filename="quickSort.ts" />
+<top-bar />
+
+<div class="stage" [class.shifted]="contextOpen()">
+  <div class="workspace">
+    <code-typer [code]="lesson.code" [filename]="lesson.filename" />
+  </div>
 </div>
+
+<code-explainer [lesson]="lesson" [(open)]="contextOpen" />
 
 <router-outlet />
