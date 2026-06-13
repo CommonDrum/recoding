@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { PreferencesService } from '../preferences.service';
-import { THEMES, ThemeId } from '../preferences';
+import { EDITOR_STYLES, EditorStyle, THEMES, ThemeId } from '../preferences';
 
 @Component({
   selector: 'app-preferences-page',
@@ -12,10 +12,16 @@ export class PreferencesPage {
   private readonly prefs = inject(PreferencesService);
 
   protected readonly themes = THEMES;
+  protected readonly editorStyles = EDITOR_STYLES;
   protected readonly current = this.prefs.theme;
+  protected readonly currentStyle = this.prefs.editorStyle;
   protected readonly status = this.prefs.status;
 
   protected select(id: ThemeId): void {
     this.prefs.setTheme(id);
+  }
+
+  protected selectStyle(id: EditorStyle): void {
+    this.prefs.setEditorStyle(id);
   }
 }

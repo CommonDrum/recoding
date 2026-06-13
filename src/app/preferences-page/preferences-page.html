@@ -51,4 +51,50 @@
       }
     </div>
   </section>
+
+  <section class="setting">
+    <div class="setting-head">
+      <h2 class="setting-title">Editor window</h2>
+      <p class="setting-desc">Just the look of the frame around your code — typing works exactly the same.</p>
+    </div>
+
+    <div class="grid styles">
+      @for (s of editorStyles; track s.id) {
+        <button
+          type="button"
+          class="card"
+          [class.selected]="currentStyle() === s.id"
+          (click)="selectStyle(s.id)"
+        >
+          <div class="chrome-preview" [attr.data-style]="s.id">
+            @switch (s.id) {
+              @case ('macos') {
+                <span class="cp-bar">
+                  <span class="cp-dot red"></span>
+                  <span class="cp-dot yellow"></span>
+                  <span class="cp-dot green"></span>
+                </span>
+              }
+              @case ('editor') {
+                <span class="cp-bar editor">
+                  <span class="cp-tab">{{ '{ }' }} file</span>
+                </span>
+              }
+              @case ('terminal') {
+                <span class="cp-bar terminal"><span class="cp-prompt">~$</span> vim</span>
+              }
+            }
+            <span class="cp-body">
+              <span class="cp-code"></span>
+              <span class="cp-code short"></span>
+            </span>
+          </div>
+          <div class="meta">
+            <div class="name-row"><span class="name">{{ s.name }}</span></div>
+            <p class="blurb">{{ s.blurb }}</p>
+          </div>
+        </button>
+      }
+    </div>
+  </section>
 </main>

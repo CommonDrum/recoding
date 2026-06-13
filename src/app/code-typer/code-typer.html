@@ -1,15 +1,45 @@
-<div class="ide" [class.glow]="inFlow()">
-  <div class="titlebar">
-    <span class="dot red"></span>
-    <span class="dot yellow"></span>
-    <span class="dot green"></span>
-    <span class="filename">{{ filename() }}</span>
-    <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
-    <button type="button" class="icon" (click)="muted.set(!muted())">
-      {{ muted() ? '🔇' : '🔊' }}
-    </button>
-    <button type="button" class="restart" (click)="restart()">restart</button>
-  </div>
+<div
+  class="ide"
+  [class.glow]="inFlow()"
+  [class.chrome-macos]="windowStyle() === 'macos'"
+  [class.chrome-editor]="windowStyle() === 'editor'"
+  [class.chrome-terminal]="windowStyle() === 'terminal'"
+>
+  <!-- ── window chrome (cosmetic only) ─────────────────────────────────── -->
+  @switch (windowStyle()) {
+    @case ('editor') {
+      <div class="titlebar tb-editor">
+        <span class="tab">
+          <span class="tab-dot"></span>
+          <span class="filename">{{ filename() }}</span>
+        </span>
+        <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
+        <button type="button" class="icon" (click)="muted.set(!muted())">{{ muted() ? '🔇' : '🔊' }}</button>
+        <button type="button" class="restart" (click)="restart()">restart</button>
+      </div>
+    }
+    @case ('terminal') {
+      <div class="titlebar tb-terminal">
+        <span class="prompt">
+          <span class="user">recoding@dev</span><span class="punc">:</span><span class="path">~</span><span class="punc">$</span> vim {{ filename() }}
+        </span>
+        <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
+        <button type="button" class="icon" (click)="muted.set(!muted())">{{ muted() ? '🔇' : '🔊' }}</button>
+        <button type="button" class="restart" (click)="restart()">restart</button>
+      </div>
+    }
+    @default {
+      <div class="titlebar tb-macos">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        <span class="filename">{{ filename() }}</span>
+        <span class="stats">{{ wpm() }} wpm · {{ accuracy() }}%</span>
+        <button type="button" class="icon" (click)="muted.set(!muted())">{{ muted() ? '🔇' : '🔊' }}</button>
+        <button type="button" class="restart" (click)="restart()">restart</button>
+      </div>
+    }
+  }
 
   <div class="editor" #editor>
     @for (line of lines(); track $index) {
@@ -25,6 +55,27 @@
   </div>
 
   <div class="bar"><div class="fill" [style.width.%]="progress() * 100"></div></div>
+
+  <!-- ── status strips per chrome ──────────────────────────────────────── -->
+  @switch (windowStyle()) {
+    @case ('editor') {
+      <div class="statusbar sb-editor">
+        <span class="seg">{{ language() }}</span>
+        <span class="seg">Ln {{ caretLine() + 1 }}, Col {{ caretCol() + 1 }}</span>
+        <span class="seg grow"></span>
+        <span class="seg">{{ percent() }}%</span>
+      </div>
+    }
+    @case ('terminal') {
+      <div class="statusbar sb-terminal">
+        <span class="mode">-- INSERT --</span>
+        <span class="vfile">{{ filename() }}</span>
+        <span class="grow"></span>
+        <span class="rowcol">{{ caretLine() + 1 }},{{ caretCol() + 1 }}</span>
+        <span class="pct">{{ percent() }}%</span>
+      </div>
+    }
+  }
 
   @if (finished()) {
     <div class="done">

@@ -1,6 +1,7 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
 import {
   DEFAULT_PREFERENCES,
+  EditorStyle,
   Preferences,
   sanitizePreferences,
   ThemeId,
@@ -16,6 +17,7 @@ export class PreferencesService {
 
   /** current preferences, read-only to consumers */
   readonly theme = computed(() => this.prefs().theme);
+  readonly editorStyle = computed(() => this.prefs().editorStyle);
   readonly status = this._status.asReadonly();
 
   constructor() {
@@ -42,7 +44,15 @@ export class PreferencesService {
 
   /** Update one setting and persist optimistically. */
   setTheme(theme: ThemeId): void {
-    const next = { ...this.prefs(), theme };
+    this.update({ theme });
+  }
+
+  setEditorStyle(editorStyle: EditorStyle): void {
+    this.update({ editorStyle });
+  }
+
+  private update(patch: Partial<Preferences>): void {
+    const next = { ...this.prefs(), ...patch };
     this.prefs.set(next); // optimistic: UI reacts immediately
     savePreferences(next).catch(() => this._status.set('error'));
   }

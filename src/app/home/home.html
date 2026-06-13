@@ -1,6 +1,11 @@
 <div class="stage" [class.shifted]="contextOpen()">
   <div class="workspace">
-    <code-typer [code]="lesson.code" [filename]="lesson.filename" [language]="lesson.langId" />
+    <code-typer
+      [code]="lesson.code"
+      [filename]="lesson.filename"
+      [language]="lesson.langId"
+      [windowStyle]="editorStyle()"
+    />
   </div>
 </div>
 

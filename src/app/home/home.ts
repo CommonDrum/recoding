@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CodeTyper } from '../code-typer/code-typer';
 import { CodeExplainer } from '../code-explainer/code-explainer';
 import { Lesson } from '../lesson';
+import { PreferencesService } from '../preferences.service';
 
 @Component({
   selector: 'app-home',
@@ -12,6 +13,7 @@ import { Lesson } from '../lesson';
 })
 export class Home {
   protected readonly contextOpen = signal(true);
+  protected readonly editorStyle = inject(PreferencesService).editorStyle;
 
   protected readonly lesson: Lesson = {
     filename: 'quickSort.ts',

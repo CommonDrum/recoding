@@ -7,17 +7,34 @@ export type ThemeId =
   | 'nord'
   | 'everforest';
 
+/** Visual chrome around the typing area (cosmetic only — no mechanics change). */
+export type EditorStyle = 'macos' | 'editor' | 'terminal';
+
 /**
  * User preferences. Kept as an object (not a bare theme string) so new settings
  * — font size, sound, keymap — can be added later without breaking stored data.
  */
 export interface Preferences {
   theme: ThemeId;
+  editorStyle: EditorStyle;
 }
 
 export const DEFAULT_PREFERENCES: Preferences = {
   theme: 'catppuccin',
+  editorStyle: 'macos',
 };
+
+export interface EditorStyleMeta {
+  id: EditorStyle;
+  name: string;
+  blurb: string;
+}
+
+export const EDITOR_STYLES: EditorStyleMeta[] = [
+  { id: 'macos', name: 'Desktop window', blurb: 'Rounded window with traffic-light buttons.' },
+  { id: 'editor', name: 'Editor tab', blurb: 'A clean tabbed editor frame with a status bar.' },
+  { id: 'terminal', name: 'Terminal · vim', blurb: 'Bare terminal frame with a vim-style status line.' },
+];
 
 /** Display metadata + preview swatch for each theme, used by the preferences page. */
 export interface ThemeMeta {
@@ -123,6 +140,7 @@ export const THEMES: ThemeMeta[] = [
 ];
 
 const VALID_THEMES = new Set<ThemeId>(THEMES.map((t) => t.id));
+const VALID_STYLES = new Set<EditorStyle>(EDITOR_STYLES.map((s) => s.id));
 
 /** Merge unknown/partial stored data onto defaults so old records stay valid. */
 export function sanitizePreferences(raw: unknown): Preferences {
@@ -130,5 +148,8 @@ export function sanitizePreferences(raw: unknown): Preferences {
   const theme = VALID_THEMES.has(data.theme as ThemeId)
     ? (data.theme as ThemeId)
     : DEFAULT_PREFERENCES.theme;
-  return { theme };
+  const editorStyle = VALID_STYLES.has(data.editorStyle as EditorStyle)
+    ? (data.editorStyle as EditorStyle)
+    : DEFAULT_PREFERENCES.editorStyle;
+  return { theme, editorStyle };
 }

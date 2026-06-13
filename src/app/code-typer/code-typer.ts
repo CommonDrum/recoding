@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { highlightTokens } from '../highlighter';
+import { EditorStyle } from '../preferences';
 
 interface Tok {
   ch: string;
@@ -29,6 +30,8 @@ export class CodeTyper {
   readonly code = input.required<string>();
   readonly filename = input('untitled.ts');
   readonly language = input('plain');
+  /** purely cosmetic window chrome around the typing area */
+  readonly windowStyle = input<EditorStyle>('macos');
 
   /** one token-type per character, for syntax colouring */
   protected readonly tokens = computed(() => highlightTokens(this.code(), this.language()));
@@ -78,6 +81,16 @@ export class CodeTyper {
     for (let i = 0; i < p && i < code.length; i++) if (code[i] === '\n') line++;
     return line;
   });
+
+  /** column of the caret within its line (0-based), for the status lines */
+  protected readonly caretCol = computed(() => {
+    const code = this.code();
+    let col = 0;
+    for (let i = this.pos() - 1; i >= 0 && code[i] !== '\n'; i--) col++;
+    return col;
+  });
+
+  protected readonly percent = computed(() => Math.round(this.progress() * 100));
 
   protected readonly accuracy = computed(() => {
     const done = this.correct() + this.errors();
