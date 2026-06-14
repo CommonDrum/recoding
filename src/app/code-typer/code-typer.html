@@ -1,108 +1,61 @@
 <div
   class="ide"
-  [class.glow]="inFlow()"
-  [class.chrome-macos]="windowStyle() === 'macos'"
   [class.chrome-editor]="windowStyle() === 'editor'"
   [class.chrome-terminal]="windowStyle() === 'terminal'"
+  [class.glow]="inFlow()"
 >
-  <!-- ── window chrome (cosmetic only) ─────────────────────────────────── -->
-  @switch (windowStyle()) {
-    @case ('editor') {
-      <div class="titlebar tb-editor">
+  <!-- ── window chrome (cosmetic) — only the left-hand identity changes per style;
+       the stats + controls below are shared, so they live in exactly one place ── -->
+  <div
+    class="titlebar"
+    [class.tb-editor]="windowStyle() === 'editor'"
+    [class.tb-terminal]="windowStyle() === 'terminal'"
+  >
+    @switch (windowStyle()) {
+      @case ('editor') {
         <span class="tab">
           <span class="tab-dot"></span>
           <span class="filename">{{ filename() }}</span>
         </span>
-        <span class="stats">
-          <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
-          <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
-        </span>
-        <button
-          mat-icon-button
-          type="button"
-          class="ctl"
-          (click)="muted.set(!muted())"
-          [matTooltip]="muted() ? 'Sound off' : 'Sound on'"
-          aria-label="Toggle sound"
-        >
-          <mat-icon>{{ muted() ? 'volume_off' : 'volume_up' }}</mat-icon>
-        </button>
-        <button
-          mat-icon-button
-          type="button"
-          class="ctl"
-          (click)="restart()"
-          matTooltip="Restart"
-          aria-label="Restart"
-        >
-          <mat-icon>replay</mat-icon>
-        </button>
-      </div>
-    }
-    @case ('terminal') {
-      <div class="titlebar tb-terminal">
+      }
+      @case ('terminal') {
         <span class="prompt">
           <span class="user">recoding@dev</span><span class="punc">:</span><span class="path">~</span><span class="punc">$</span> vim {{ filename() }}
         </span>
-        <span class="stats">
-          <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
-          <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
-        </span>
-        <button
-          mat-icon-button
-          type="button"
-          class="ctl"
-          (click)="muted.set(!muted())"
-          [matTooltip]="muted() ? 'Sound off' : 'Sound on'"
-          aria-label="Toggle sound"
-        >
-          <mat-icon>{{ muted() ? 'volume_off' : 'volume_up' }}</mat-icon>
-        </button>
-        <button
-          mat-icon-button
-          type="button"
-          class="ctl"
-          (click)="restart()"
-          matTooltip="Restart"
-          aria-label="Restart"
-        >
-          <mat-icon>replay</mat-icon>
-        </button>
-      </div>
-    }
-    @default {
-      <div class="titlebar tb-macos">
+      }
+      @default {
         <span class="dot red"></span>
         <span class="dot yellow"></span>
         <span class="dot green"></span>
         <span class="filename">{{ filename() }}</span>
-        <span class="stats">
-          <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
-          <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
-        </span>
-        <button
-          mat-icon-button
-          type="button"
-          class="ctl"
-          (click)="muted.set(!muted())"
-          [matTooltip]="muted() ? 'Sound off' : 'Sound on'"
-          aria-label="Toggle sound"
-        >
-          <mat-icon>{{ muted() ? 'volume_off' : 'volume_up' }}</mat-icon>
-        </button>
-        <button
-          mat-icon-button
-          type="button"
-          class="ctl"
-          (click)="restart()"
-          matTooltip="Restart"
-          aria-label="Restart"
-        >
-          <mat-icon>replay</mat-icon>
-        </button>
-      </div>
+      }
     }
-  }
+
+    <span class="stats">
+      <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
+      <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
+    </span>
+    <button
+      mat-icon-button
+      type="button"
+      class="ctl"
+      (click)="muted.set(!muted())"
+      [matTooltip]="muted() ? 'Sound off' : 'Sound on'"
+      aria-label="Toggle sound"
+    >
+      <mat-icon>{{ muted() ? 'volume_off' : 'volume_up' }}</mat-icon>
+    </button>
+    <button
+      mat-icon-button
+      type="button"
+      class="ctl"
+      (click)="restart()"
+      matTooltip="Restart"
+      aria-label="Restart"
+    >
+      <mat-icon>replay</mat-icon>
+    </button>
+  </div>
 
   <div class="editor" #editor>
     @for (line of lines(); track $index) {
@@ -119,7 +72,7 @@
 
   <div class="bar"><div class="fill" [style.width.%]="progress() * 100"></div></div>
 
-  <!-- ── status strips per chrome ──────────────────────────────────────── -->
+  <!-- ── status strip — its content genuinely differs per chrome, so it stays switched ── -->
   @switch (windowStyle()) {
     @case ('editor') {
       <div class="statusbar sb-editor">

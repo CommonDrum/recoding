@@ -22,6 +22,36 @@ interface Tok {
   i: number;
 }
 
+/**
+ * Everything that resets per attempt, kept in one object so the reset lives in
+ * exactly one place — the linkedSignal below re-seeds it whenever the snippet
+ * changes, and restart() re-seeds it on demand. No more six signals resetting
+ * in two different spots (and drifting out of sync).
+ */
+interface Attempt {
+  /** caret index into the source */
+  pos: number;
+  /** epoch ms of the first keystroke (0 = not started yet) */
+  start: number;
+  /** consecutive correct keys */
+  streak: number;
+  /** every real keystroke, including ones later corrected */
+  keystrokes: number;
+  /** wrong keys, counted even if backspaced away — so accuracy can't be gamed */
+  mistakes: number;
+  /** per-character verdict: true = correct, false = wrong, undefined = untyped */
+  states: (boolean | undefined)[];
+}
+
+const blankAttempt = (len: number): Attempt => ({
+  pos: 0,
+  start: 0,
+  streak: 0,
+  keystrokes: 0,
+  mistakes: 0,
+  states: new Array<boolean | undefined>(len).fill(undefined),
+});
+
 @Component({
   selector: 'code-typer',
   imports: [MatButtonModule, MatIconModule, MatTooltipModule],
@@ -44,25 +74,27 @@ export class CodeTyper implements OnDestroy {
   /** fires when the attempt ends (completed or reset) — parent can leave focus mode */
   readonly stopped = output<void>();
 
-  /** one token-type per character, for syntax colouring */
-  protected readonly tokens = computed(() => highlightTokens(this.code(), this.language()));
-
-  // these reset automatically whenever the `code` input changes
-  protected readonly pos = linkedSignal(() => (this.code(), 0));
-  protected readonly states = linkedSignal<(boolean | undefined)[]>(() =>
-    new Array(this.code().length).fill(undefined),
+  /**
+   * The text actually being typed: CRLF-normalised and stripped of trailing blank
+   * lines. Everything downstream derives from this rather than code() directly —
+   * which is what stops a snippet that ends in "\n" from rendering a phantom,
+   * numbered blank line at the bottom.
+   */
+  protected readonly source = computed(() =>
+    this.code().replace(/\r\n/g, '\n').replace(/\n+$/, ''),
   );
-  protected readonly start = linkedSignal(() => (this.code(), 0));
-  protected readonly streak = signal(0);
+
+  /** one token-type per character, for syntax colouring (indices align with source) */
+  protected readonly tokens = computed(() => highlightTokens(this.source(), this.language()));
+
+  /** the whole mutable per-attempt state; auto-resets whenever the source changes */
+  private readonly attempt = linkedSignal(() => blankAttempt(this.source().length));
+
+  /** sound preference — deliberately NOT part of the attempt, so it survives resets */
   protected readonly muted = signal(false);
 
-  // cumulative tallies for accuracy — count every real keystroke, including ones
-  // later corrected, so the figure can't be inflated by backspacing mistakes away
-  protected readonly keystrokes = linkedSignal(() => (this.code(), 0));
-  protected readonly mistakes = linkedSignal(() => (this.code(), 0));
-
-  // ticks ~twice a second while typing so wpm stays live between keystrokes
-  private readonly nowTick = linkedSignal(() => (this.code(), 0));
+  /** bumped ~twice a second by the timer so wpm stays live between keystrokes */
+  private readonly nowTick = signal(0);
   private timer?: ReturnType<typeof setInterval>;
 
   private ac?: AudioContext;
@@ -72,53 +104,63 @@ export class CodeTyper implements OnDestroy {
   constructor() {
     // after every caret move, keep it comfortably in view with room to read ahead
     afterRenderEffect(() => {
-      this.pos();
+      this.attempt(); // dependency: re-scroll whenever the caret moves
       this.scrollCaretIntoView();
     });
   }
 
   protected readonly lines = computed<Tok[][]>(() => {
-    const code = this.code();
+    const code = this.source();
     const lines: Tok[][] = [[]];
     for (let i = 0; i < code.length; i++) {
       lines[lines.length - 1].push({ ch: code[i], i });
       if (code[i] === '\n') lines.push([]);
     }
-    lines[lines.length - 1].push({ ch: '', i: code.length }); // sentinel for end caret
+    lines[lines.length - 1].push({ ch: '', i: code.length }); // slot for the end-of-text caret
     return lines;
   });
 
-  protected readonly correct = computed(() => this.states().filter((s) => s === true).length);
-  protected readonly progress = computed(() => this.pos() / this.code().length);
-  protected readonly finished = computed(() => this.pos() >= this.code().length);
-  protected readonly inFlow = computed(() => this.streak() >= 8);
+  protected readonly correct = computed(() => this.attempt().states.filter((s) => s === true).length);
 
-  protected readonly caretLine = computed(() => {
-    const code = this.code();
-    const p = this.pos();
-    let line = 0;
-    for (let i = 0; i < p && i < code.length; i++) if (code[i] === '\n') line++;
-    return line;
+  protected readonly progress = computed(() => {
+    const len = this.source().length;
+    return len ? this.attempt().pos / len : 0;
   });
 
-  /** column of the caret within its line (0-based), for the status lines */
-  protected readonly caretCol = computed(() => {
-    const code = this.code();
-    let col = 0;
-    for (let i = this.pos() - 1; i >= 0 && code[i] !== '\n'; i--) col++;
-    return col;
-  });
-
+  protected readonly finished = computed(() => this.attempt().pos >= this.source().length);
+  protected readonly inFlow = computed(() => this.attempt().streak >= 8);
   protected readonly percent = computed(() => Math.round(this.progress() * 100));
 
+  /**
+   * Caret line + column in a single pass over the source. Exposed as two thin
+   * getters so the status strips keep using caretLine()/caretCol() unchanged.
+   */
+  private readonly caret = computed(() => {
+    const code = this.source();
+    const p = this.attempt().pos;
+    let line = 0;
+    let col = 0;
+    for (let i = 0; i < p && i < code.length; i++) {
+      if (code[i] === '\n') {
+        line++;
+        col = 0;
+      } else {
+        col++;
+      }
+    }
+    return { line, col };
+  });
+  protected readonly caretLine = computed(() => this.caret().line);
+  protected readonly caretCol = computed(() => this.caret().col);
+
   protected readonly accuracy = computed(() => {
-    const k = this.keystrokes();
-    return k ? Math.round(((k - this.mistakes()) / k) * 100) : 100;
+    const { keystrokes, mistakes } = this.attempt();
+    return keystrokes ? Math.round(((keystrokes - mistakes) / keystrokes) * 100) : 100;
   });
 
   protected readonly wpm = computed(() => {
     this.nowTick(); // live dependency: recompute on each timer tick, not just keystrokes
-    const start = this.start();
+    const start = this.attempt().start;
     if (!start) return 0;
     // net WPM: correctly-typed characters / 5 over elapsed minutes (5 chars ≈ 1 word)
     const mins = (Date.now() - start) / 60000;
@@ -133,23 +175,19 @@ export class CodeTyper implements OnDestroy {
 
   /** full class list for a character: syntax token + typing state + caret */
   protected chClass(t: Tok): string {
+    const a = this.attempt();
     const cls = ['ch', 'tok-' + (this.tokens()[t.i] ?? 'plain')];
-    const st = this.states()[t.i];
+    const st = a.states[t.i];
     if (st === true) cls.push('correct');
     else if (st === false) cls.push('incorrect');
-    if (this.pos() === t.i) cls.push('caret');
+    if (a.pos === t.i) cls.push('caret');
     if (t.ch === '\n') cls.push('nl');
     return cls.join(' ');
   }
 
   protected restart(): void {
     this.stopTimer();
-    this.pos.set(0);
-    this.states.set(new Array(this.code().length).fill(undefined));
-    this.streak.set(0);
-    this.start.set(0);
-    this.keystrokes.set(0);
-    this.mistakes.set(0);
+    this.attempt.set(blankAttempt(this.source().length));
     this.stopped.emit();
   }
 
@@ -159,18 +197,18 @@ export class CodeTyper implements OnDestroy {
       return;
     }
 
-    const code = this.code();
-    const p = this.pos();
+    const code = this.source();
+    const a = this.attempt();
+    const p = a.pos;
 
     if (e.key === 'Backspace') {
       if (p > 0) {
         // ctrl/alt + backspace deletes back to the previous word boundary
         const np = e.ctrlKey || e.altKey ? this.wordStart(code, p) : p - 1;
-        const s = [...this.states()];
-        for (let i = np; i < p; i++) s[i] = undefined;
-        this.states.set(s);
-        this.pos.set(np);
-        this.streak.set(0);
+        const states = a.states.slice();
+        for (let i = np; i < p; i++) states[i] = undefined;
+        // cumulative tallies are intentionally left untouched — you can't erase a mistake
+        this.attempt.set({ ...a, pos: np, states, streak: 0 });
       }
       e.preventDefault();
       return;
@@ -183,48 +221,53 @@ export class CodeTyper implements OnDestroy {
     if (typed === null || p >= code.length) return;
 
     e.preventDefault();
-    if (!this.start()) {
-      this.start.set(Date.now());
+
+    const first = !a.start;
+    if (first) {
       this.started.emit(); // first keystroke → parent enters focus mode
       this.startTimer(); // begin live wpm ticking
     }
 
     const ok = typed === code[p];
-    this.keystrokes.update((k) => k + 1);
-    if (!ok) this.mistakes.update((m) => m + 1);
-    const s = [...this.states()];
-    s[p] = ok;
+    const states = a.states.slice();
+    states[p] = ok;
 
-    if (ok) {
-      this.streak.update((v) => v + 1);
-      this.tone(360 + Math.min(this.streak(), 24) * 14, 0.05, 0.07, 'sine');
-    } else {
-      this.streak.set(0);
-      this.tone(140, 0.04, 0.13, 'sine');
-    }
-
-    let np = p + 1;
     // auto-advance through indentation after a newline (no pressure on whitespace)
+    let np = p + 1;
     if (code[p] === '\n') {
       while (np < code.length && (code[np] === ' ' || code[np] === '\t')) {
-        s[np] = true;
+        states[np] = true;
         np++;
       }
     }
-    this.states.set(s);
-    this.pos.set(np);
+
+    const streak = ok ? a.streak + 1 : 0;
+    this.attempt.set({
+      pos: np,
+      start: first ? Date.now() : a.start,
+      streak,
+      keystrokes: a.keystrokes + 1,
+      mistakes: a.mistakes + (ok ? 0 : 1),
+      states,
+    });
+
+    // a rising blip on a hit (brighter the longer the streak), a low one on a miss
+    if (ok) this.tone(360 + Math.min(streak, 24) * 14, 0.05, 0.07, 'sine');
+    else this.tone(140, 0.04, 0.13, 'sine');
+
     if (np >= code.length) {
       this.stopTimer(); // freeze final wpm
       this.stopped.emit(); // finished → leave focus mode
     }
   }
 
-  /** keep wpm live while typing; stops itself at the finish line */
+  /** keep wpm live while typing; stops itself at the finish line or after a reset */
   private startTimer(): void {
     if (this.timer) return;
     this.timer = setInterval(() => {
       this.nowTick.update((v) => v + 1);
-      if (this.finished()) this.stopTimer();
+      // tear down once the run is done, or if the attempt was reset out from under us
+      if (this.finished() || !this.attempt().start) this.stopTimer();
     }, 500);
   }
 

@@ -29,13 +29,13 @@
   text-decoration: none;
 }
 .mark {
-  font-size: 14px;
+  font-size: 40px;
   font-weight: 700;
   color: var(--accent);
   text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 .name {
-  font-size: 16.5px;
+  font-size: 19.5px;
   font-weight: 500;
   letter-spacing: 0.5px;
   color: var(--text);
