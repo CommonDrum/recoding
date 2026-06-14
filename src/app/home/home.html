@@ -51,6 +51,16 @@
 
     <span class="toolbar-grow"></span>
 
+    <!-- typing option: auto-fill indentation, or type every space/tab yourself -->
+    <mat-checkbox
+      class="skip-indent"
+      [checked]="skipIndentation()"
+      (change)="skipIndentation.set($event.checked)"
+      matTooltip="When on, indentation auto-fills after a newline so you don't type it"
+    >
+      skip indentation
+    </mat-checkbox>
+
     <!-- shuffle to another random lesson -->
     <button
       mat-stroked-button
@@ -75,6 +85,7 @@
         [language]="l.langId"
         [windowStyle]="editorStyle()"
         [canAdvance]="pool().length > 1"
+        [skipIndentation]="skipIndentation()"
         (next)="shuffle()"
       />
     }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -17,6 +18,7 @@ import { PreferencesService } from '../preferences.service';
     AdSlot,
     LangIcon,
     MatButtonModule,
+    MatCheckboxModule,
     MatIconModule,
     MatMenuModule,
     MatTooltipModule,
@@ -27,6 +29,9 @@ import { PreferencesService } from '../preferences.service';
 })
 export class Home {
   protected readonly editorStyle = inject(PreferencesService).editorStyle;
+
+  /** when checked, indentation auto-fills after a newline instead of being typed */
+  protected readonly skipIndentation = signal(true);
 
   /** registries the pickers are built from */
   protected readonly languages = LANGUAGES;

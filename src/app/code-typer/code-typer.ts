@@ -70,6 +70,8 @@ export class CodeTyper implements OnDestroy {
   readonly windowStyle = input<EditorStyle>('macos');
   /** whether there's a further lesson to advance to — shows the "next" control */
   readonly canAdvance = input(false);
+  /** when true, indentation after a newline auto-fills instead of being typed */
+  readonly skipIndentation = input(true);
 
   /** fires on the first keystroke of an attempt — parent can enter focus mode */
   readonly started = output<void>();
@@ -238,9 +240,11 @@ export class CodeTyper implements OnDestroy {
     const states = a.states.slice();
     states[p] = ok;
 
-    // auto-advance through indentation after a newline (no pressure on whitespace)
+    // after a newline, optionally auto-fill the indentation so there's no pressure
+    // on whitespace. With "skip indentation" off, every space and tab is typed by
+    // hand — whitespace is part of the language too.
     let np = p + 1;
-    if (code[p] === '\n') {
+    if (this.skipIndentation() && code[p] === '\n') {
       while (np < code.length && (code[np] === ' ' || code[np] === '\t')) {
         states[np] = true;
         np++;
