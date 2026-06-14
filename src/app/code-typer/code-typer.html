@@ -20,7 +20,8 @@
       }
       @case ('terminal') {
         <span class="prompt">
-          <span class="user">recoding@dev</span><span class="punc">:</span><span class="path">~</span><span class="punc">$</span> vim {{ filename() }}
+          <span class="user">recoding@dev</span><span class="punc">:</span
+          ><span class="path">~</span><span class="punc">$</span> vim {{ filename() }}
         </span>
       }
       @default {
@@ -32,8 +33,14 @@
     }
 
     <span class="stats">
-      <span class="stat"><span class="stat-val">{{ wpm() }}</span><span class="stat-label">wpm</span></span>
-      <span class="stat"><span class="stat-val">{{ accuracy() }}</span><span class="stat-label">acc</span></span>
+      <span class="stat"
+        ><span class="stat-val">{{ wpm() }}</span
+        ><span class="stat-label">wpm</span></span
+      >
+      <span class="stat"
+        ><span class="stat-val">{{ accuracy() }}</span
+        ><span class="stat-label">acc</span></span
+      >
     </span>
     <button
       mat-icon-button
@@ -97,10 +104,18 @@
     <div class="done">
       <div class="done-title">nice work.</div>
       <div class="done-stats">{{ wpm() }} wpm · {{ accuracy() }}% clean</div>
-      <button mat-flat-button type="button" (click)="restart()">
-        <mat-icon>replay</mat-icon>
-        go again
-      </button>
+      <div class="done-actions">
+        <button mat-stroked-button type="button" (click)="restart()">
+          <mat-icon>replay</mat-icon>
+          go again
+        </button>
+        @if (canAdvance()) {
+          <button mat-flat-button type="button" (click)="next.emit()">
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+            next lesson
+          </button>
+        }
+      </div>
     </div>
   }
 </div>

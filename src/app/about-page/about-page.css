@@ -1,0 +1,96 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 120px 28px 64px;
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+.head {
+  margin-bottom: 40px;
+}
+.title {
+  margin: 0 0 8px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--text);
+}
+.subtitle {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-dim);
+}
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.prose p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.prose em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.how {
+  margin-top: 44px;
+}
+.how-title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  color: var(--text);
+}
+.how-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.how-list li {
+  position: relative;
+  padding-left: 22px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+/* a small accent tick in place of a bullet */
+.how-list li::before {
+  content: '›';
+  position: absolute;
+  left: 4px;
+  top: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+.how-list .k {
+  color: var(--text);
+  font-weight: 600;
+}
+.how-list strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.signoff {
+  margin: 40px 0 28px;
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.cta {
+  font-family: inherit;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 96px 16px 48px;
+  }
+}

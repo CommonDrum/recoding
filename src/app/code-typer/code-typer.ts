@@ -68,11 +68,15 @@ export class CodeTyper implements OnDestroy {
   readonly language = input('plain');
   /** purely cosmetic window chrome around the typing area */
   readonly windowStyle = input<EditorStyle>('macos');
+  /** whether there's a further lesson to advance to — shows the "next" control */
+  readonly canAdvance = input(false);
 
   /** fires on the first keystroke of an attempt — parent can enter focus mode */
   readonly started = output<void>();
   /** fires when the attempt ends (completed or reset) — parent can leave focus mode */
   readonly stopped = output<void>();
+  /** fires when the typist asks for the next lesson from the finish screen */
+  readonly next = output<void>();
 
   /**
    * The text actually being typed: CRLF-normalised and stripped of trailing blank
@@ -120,7 +124,9 @@ export class CodeTyper implements OnDestroy {
     return lines;
   });
 
-  protected readonly correct = computed(() => this.attempt().states.filter((s) => s === true).length);
+  protected readonly correct = computed(
+    () => this.attempt().states.filter((s) => s === true).length,
+  );
 
   protected readonly progress = computed(() => {
     const len = this.source().length;

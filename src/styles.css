@@ -166,32 +166,6 @@
   --mat-sys-on-error: var(--bg-2);
 }
 
-/* ── language picker dropdown ──────────────────────────────────────────────
-   The menu panel renders in a CDK overlay (outside any component), so it is
-   styled here. It reads the same theme variables as everything else, so the
-   logos and highlight follow the active [data-theme] automatically.
-   ------------------------------------------------------------------------- */
-.lang-menu.mat-mdc-menu-panel {
-  min-width: 0;
-}
-.lang-menu .lang-item.mat-mdc-menu-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 16px;
-  color: var(--text-dim);
-}
-.lang-menu .lang-item .lang-glyph {
-  font-size: 22px; /* sizes the 1em logo svg */
-}
-.lang-menu .lang-item:hover {
-  color: var(--text);
-}
-.lang-menu .lang-item.selected {
-  color: var(--accent);
-}
-
 body {
   margin: 0;
   min-height: 100vh;

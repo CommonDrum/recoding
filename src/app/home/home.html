@@ -1,52 +1,90 @@
 <main class="page">
-  <!-- language picker: sits between the top bar and the editor; choose which
-       snippet the typer loads. Icons-only (logos), tooltips carry the names. -->
-  <section class="toolbar" aria-label="Snippet language">
+  <!-- controls row: pick a language and a track, then shuffle through it. No
+       order to the lessons — it's just whatever comes up next. -->
+  <section class="toolbar" aria-label="Lesson controls">
     <span class="toolbar-label">load snippet in</span>
 
     <button
+      mat-button
       type="button"
-      class="lang-trigger"
       [matMenuTriggerFor]="langMenu"
-      [matTooltip]="lesson().language"
-      [attr.aria-label]="'Language: ' + lesson().language + ' — change'"
+      [matTooltip]="language().label"
+      [attr.aria-label]="'Language: ' + language().label + ' — change'"
     >
-      <lang-icon class="lang-glyph" [path]="lesson().iconPath" />
-      <mat-icon class="chevron">expand_more</mat-icon>
+      <lang-icon [path]="language().iconPath" />
+      <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
     </button>
 
-    <mat-menu #langMenu="matMenu" class="lang-menu" xPosition="before">
+    <mat-menu #langMenu="matMenu">
       @for (l of languages; track l.id) {
         <button
           mat-menu-item
           type="button"
-          class="lang-item"
-          [class.selected]="l.id === lesson().id"
-          (click)="select(l.id)"
-          [matTooltip]="l.language"
-          matTooltipPosition="left"
-          [attr.aria-label]="l.language"
+          (click)="selectLanguage(l.id)"
+          [matTooltip]="l.label"
+          [attr.aria-label]="l.label"
         >
-          <lang-icon class="lang-glyph" [path]="l.iconPath" />
+          <lang-icon [path]="l.iconPath" />
         </button>
       }
     </mat-menu>
+
+    <!-- category track: a dropdown of the tracks this language has -->
+    <button
+      mat-button
+      type="button"
+      [matMenuTriggerFor]="catMenu"
+      matTooltip="Lesson track"
+      [attr.aria-label]="'Track: ' + categoryLabel() + ' — change'"
+    >
+      {{ categoryLabel() }}
+      <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+    </button>
+
+    <mat-menu #catMenu="matMenu">
+      @for (c of availableCategories(); track c.id) {
+        <button mat-menu-item type="button" (click)="selectCategory(c.id)" [matTooltip]="c.blurb">
+          {{ c.label }}
+        </button>
+      }
+    </mat-menu>
+
+    <span class="toolbar-grow"></span>
+
+    <!-- shuffle to another random lesson -->
+    <button
+      mat-stroked-button
+      type="button"
+      class="reroll"
+      (click)="shuffle()"
+      [disabled]="pool().length < 2"
+      matTooltip="Shuffle to another lesson"
+      aria-label="Shuffle to another lesson"
+    >
+      <mat-icon>casino</mat-icon>
+      shuffle
+    </button>
   </section>
 
   <!-- the hero: the typing panel (the filename in its title bar conveys the rest) -->
   <section class="hero">
-    <code-typer
-      [code]="lesson().code"
-      [filename]="lesson().filename"
-      [language]="lesson().langId"
-      [windowStyle]="editorStyle()"
-    />
+    @if (lesson(); as l) {
+      <code-typer
+        [code]="l.code"
+        [filename]="l.filename"
+        [language]="l.langId"
+        [windowStyle]="editorStyle()"
+        [canAdvance]="pool().length > 1"
+        (next)="shuffle()"
+      />
+    }
   </section>
 
   <!-- demoted secondary context, below the panel -->
   <section class="about" aria-label="About this snippet">
-    <h2 class="about-title">About this snippet</h2>
-    <p class="about-text">{{ lesson().summary }}</p>
+    <span class="about-eyebrow">{{ language().label }} · {{ lesson()?.category }}</span>
+    <h2 class="about-title">{{ lesson()?.title }}</h2>
+    <p class="about-text">{{ lesson()?.summary }}</p>
   </section>
 </main>
 

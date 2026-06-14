@@ -6,39 +6,27 @@
     </a>
 
     <div class="links">
-      @for (link of links; track link.id) {
-        @if (link.route) {
-          <a
-            mat-icon-button
-            [routerLink]="link.route"
-            routerLinkActive="active-link"
-            [matTooltip]="link.label"
-            [attr.aria-label]="link.label"
-          >
-            <mat-icon>{{ link.icon }}</mat-icon>
-          </a>
-        } @else {
-          <button
-            mat-icon-button
-            type="button"
-            (click)="open(link.id)"
-            [matTooltip]="link.label"
-            [attr.aria-label]="link.label"
-          >
-            <mat-icon>{{ link.icon }}</mat-icon>
-          </button>
-        }
-      }
-      <button
-        mat-mini-fab
-        type="button"
-        class="login"
-        (click)="login()"
-        matTooltip="Log in"
-        aria-label="Log in"
+      <a
+        mat-icon-button
+        routerLink="/about"
+        routerLinkActive="active-link"
+        matTooltip="About"
+        aria-label="About"
       >
-        <mat-icon>login</mat-icon>
-      </button>
+        <mat-icon>info</mat-icon>
+      </a>
+
+      <!-- the one prominent action up here (filled mini-fab) -->
+      <a
+        mat-mini-fab
+        class="prefs"
+        routerLink="/preferences"
+        routerLinkActive="active-link"
+        matTooltip="Preferences"
+        aria-label="Preferences"
+      >
+        <mat-icon>settings</mat-icon>
+      </a>
     </div>
   </div>
 </nav>

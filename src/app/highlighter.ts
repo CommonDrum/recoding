@@ -5,10 +5,8 @@ import Prism from 'prismjs';
 // set a lesson's `langId` to the matching Prism id (e.g. 'python') and it works.
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-python';
-import 'prismjs/components/prism-json';
-import 'prismjs/components/prism-bash';
+import 'prismjs/components/prism-c';
 import 'prismjs/components/prism-rust';
-import 'prismjs/components/prism-go';
 // ---------------------------------------------------------------------------
 
 /**

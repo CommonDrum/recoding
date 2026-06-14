@@ -19,6 +19,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     :host {
       display: inline-flex;
       line-height: 0;
+      /* match mat-icon's footprint so logos sit natively in Material controls */
+      font-size: 24px;
     }
     svg {
       width: 1em;

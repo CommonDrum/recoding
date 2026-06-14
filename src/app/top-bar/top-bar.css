@@ -8,7 +8,7 @@
   z-index: 50;
   height: var(--topbar-h);
   backdrop-filter: blur(8px);
-  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 /* contents share the same max-width + padding as the page body */
@@ -47,27 +47,28 @@
   gap: 4px;
 }
 
-/* icon-only nav: muted by default, brighten on hover */
-.links a mat-icon,
-.links button:not(.login) mat-icon {
+/* icon-only nav: muted by default, brighten on hover (the prefs fab opts out
+   so it keeps its filled on-accent icon) */
+.links a:not(.prefs) mat-icon {
   color: var(--text-dim);
   transition: color 0.2s ease;
 }
-.links a:hover mat-icon,
-.links button:not(.login):hover mat-icon {
+.links a:not(.prefs):hover mat-icon {
   color: var(--text);
 }
 
-/* current page: accent icon */
-.active-link mat-icon {
+/* current page: accent icon (again, the filled fab keeps its own colours) */
+.active-link:not(.prefs) mat-icon {
   color: var(--accent);
 }
 
-/* the only accent-coloured element up here (filled mini-fab) */
-.login {
+/* the one accent-coloured action up here (filled mini-fab) */
+.prefs {
   margin-left: 8px;
 }
 
 @media (max-width: 560px) {
-  .bar-inner { padding: 0 12px; }
+  .bar-inner {
+    padding: 0 12px;
+  }
 }

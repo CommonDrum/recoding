@@ -1,8 +1,10 @@
-/* ── language picker: a compact dropdown between the top bar and the editor ─ */
+/* ── language picker: a compact dropdown between the top bar and the editor.
+   The control itself is stock Angular Material (mat-button + mat-menu); only
+   the row that holds it needs layout. ─────────────────────────────────────── */
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .toolbar-label {
   font-size: 11px;
@@ -11,39 +13,12 @@
   text-transform: uppercase;
   color: var(--text-dim);
 }
-
-/* the trigger: a pill carrying the active language's logo + a chevron.
-   Logo is accent-coloured because it reflects the current selection. */
-.lang-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 6px 6px 11px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
-  color: var(--accent);
-  font: inherit;
-  line-height: 0;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+/* pushes the shuffle button to the far end of the row */
+.toolbar-grow {
+  flex: 1;
 }
-.lang-trigger:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  background: var(--surface-2);
-}
-.lang-trigger:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.lang-trigger .lang-glyph {
-  font-size: 22px; /* sizes the 1em logo svg */
-}
-.lang-trigger .chevron {
-  width: 20px;
-  height: 20px;
-  font-size: 20px;
-  color: var(--text-dim);
+.reroll {
+  flex: none;
 }
 
 /* one shared container — nothing stretches edge-to-edge on wide screens */
@@ -65,26 +40,35 @@
   flex: 1;
   min-height: 0; /* allow the editor to scroll internally instead of the page */
   display: flex;
-  align-items: center;
+  /* stretch (not centre) so the panel is a constant height regardless of how
+     long the snippet is — a tall snippet scrolls inside the editor instead of
+     making the whole panel grow */
+  align-items: stretch;
   justify-content: center;
 }
 
-/* ── demoted "about this snippet" paragraph ────────────────────────────── */
+/* ── demoted "about this snippet" block ─────────────────────────────────── */
 .about {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
-.about-title {
-  margin: 0;
+.about-eyebrow {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--text-dim);
 }
-.about-text {
+.about-title {
   margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--text);
+}
+.about-text {
+  margin: 2px 0 0;
   max-width: 70ch; /* comfortable reading measure */
   font-size: 14.5px;
   line-height: 1.6;
@@ -92,5 +76,15 @@
 }
 
 @media (max-width: 560px) {
-  .page { padding: 16px 16px; gap: 14px; }
+  .page {
+    padding: 16px 16px;
+    gap: 14px;
+  }
+  /* let the controls wrap onto two lines on narrow screens */
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .toolbar-grow {
+    flex-basis: 100%;
+  }
 }
