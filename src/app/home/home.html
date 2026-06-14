@@ -1,10 +1,44 @@
 <main class="page">
+  <!-- language picker: sits between the top bar and the editor; choose which
+       snippet the typer loads. Icons-only (logos), tooltips carry the names. -->
+  <section class="toolbar" aria-label="Snippet language">
+    <span class="toolbar-label">load snippet in</span>
+
+    <button
+      type="button"
+      class="lang-trigger"
+      [matMenuTriggerFor]="langMenu"
+      [matTooltip]="lesson().language"
+      [attr.aria-label]="'Language: ' + lesson().language + ' — change'"
+    >
+      <lang-icon class="lang-glyph" [path]="lesson().iconPath" />
+      <mat-icon class="chevron">expand_more</mat-icon>
+    </button>
+
+    <mat-menu #langMenu="matMenu" class="lang-menu" xPosition="before">
+      @for (l of languages; track l.id) {
+        <button
+          mat-menu-item
+          type="button"
+          class="lang-item"
+          [class.selected]="l.id === lesson().id"
+          (click)="select(l.id)"
+          [matTooltip]="l.language"
+          matTooltipPosition="left"
+          [attr.aria-label]="l.language"
+        >
+          <lang-icon class="lang-glyph" [path]="l.iconPath" />
+        </button>
+      }
+    </mat-menu>
+  </section>
+
   <!-- the hero: the typing panel (the filename in its title bar conveys the rest) -->
   <section class="hero">
     <code-typer
-      [code]="lesson.code"
-      [filename]="lesson.filename"
-      [language]="lesson.langId"
+      [code]="lesson().code"
+      [filename]="lesson().filename"
+      [language]="lesson().langId"
       [windowStyle]="editorStyle()"
     />
   </section>
@@ -12,7 +46,7 @@
   <!-- demoted secondary context, below the panel -->
   <section class="about" aria-label="About this snippet">
     <h2 class="about-title">About this snippet</h2>
-    <p class="about-text">{{ lesson.summary }}</p>
+    <p class="about-text">{{ lesson().summary }}</p>
   </section>
 </main>
 
