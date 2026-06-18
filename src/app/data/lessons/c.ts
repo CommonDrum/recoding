@@ -442,7 +442,7 @@ int main(void) {
 
   // ── algorithms ──────────────────────────────────────────────────────────────
   {
-    id: 'c-algorithms-quick-sort',
+    id: 'c-algorithms-quicksort',
     langId: 'c',
     category: 'algorithms',
     title: 'Quicksort',
