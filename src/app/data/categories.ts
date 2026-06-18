@@ -12,4 +12,9 @@ export const CATEGORIES: Category[] = [
     label: 'Algorithms',
     blurb: 'Classic algorithms, written the way the language wants.',
   },
+  {
+    id: 'data-structures',
+    label: 'Data Structures',
+    blurb: 'Stacks, trees, maps and friends — built by hand in each language.',
+  },
 ];

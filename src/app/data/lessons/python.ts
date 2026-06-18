@@ -523,4 +523,272 @@ def reverse(head):
         head = nxt
     return prev`,
   },
+
+  // ── data structures ──────────────────────────────────────────────────────
+  {
+    id: 'python-data-structures-stack',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Stack',
+    filename: 'stack.py',
+    summary:
+      'A stack is last-in, first-out: the last thing pushed is the first popped. A plain list is already a stack — append puts a value on top, pop takes the same one back off the end.',
+    code: `class Stack:
+    def __init__(self):
+        self.items = []
+
+    def push(self, value):
+        self.items.append(value)
+
+    def pop(self):
+        if not self.items:
+            raise IndexError("pop from empty stack")
+        return self.items.pop()
+
+    def peek(self):
+        return self.items[-1]`,
+  },
+  {
+    id: 'python-data-structures-queue',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Queue',
+    filename: 'queue.py',
+    summary:
+      'A queue is first-in, first-out — the mirror of a stack. deque gives O(1) at both ends, so append adds to the back and popleft removes from the front in line order.',
+    code: `from collections import deque
+
+class Queue:
+    def __init__(self):
+        self.items = deque()
+
+    def enqueue(self, value):
+        self.items.append(value)
+
+    def dequeue(self):
+        if not self.items:
+            raise IndexError("dequeue from empty queue")
+        return self.items.popleft()`,
+  },
+  {
+    id: 'python-data-structures-singly-linked-list',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Singly Linked List',
+    filename: 'singly_linked_list.py',
+    summary:
+      'A chain of nodes, each holding a value and a link to the next. prepend splices a node onto the head in O(1), and traverse follows next from the head until it runs off the end.',
+    code: `class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+class LinkedList:
+    def __init__(self):
+        self.head = None
+
+    def prepend(self, value):
+        self.head = Node(value, self.head)
+
+    def traverse(self):
+        node = self.head
+        while node:
+            yield node.value
+            node = node.next`,
+  },
+  {
+    id: 'python-data-structures-doubly-linked-list',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Doubly Linked List',
+    filename: 'doubly_linked_list.py',
+    summary:
+      "Each node points both ways, so you can walk forward or back. insert_front wires the new node's next to the old head and patches that head's prev back to it — keeping both links in sync is the whole job.",
+    code: `class Node:
+    def __init__(self, value):
+        self.value = value
+        self.prev = None
+        self.next = None
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None
+
+    def insert_front(self, value):
+        node = Node(value)
+        node.next = self.head
+        if self.head:
+            self.head.prev = node
+        self.head = node`,
+  },
+  {
+    id: 'python-data-structures-binary-search-tree',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Binary Search Tree',
+    filename: 'binary_search_tree.py',
+    summary:
+      'A BST keeps smaller values left and larger right, so each comparison halves the search. insert and contains both recurse down the side the key belongs on until they find a slot or a match.',
+    code: `class Node:
+    def __init__(self, key):
+        self.key = key
+        self.left = None
+        self.right = None
+
+def insert(root, key):
+    if root is None:
+        return Node(key)
+    if key < root.key:
+        root.left = insert(root.left, key)
+    elif key > root.key:
+        root.right = insert(root.right, key)
+    return root
+
+def contains(root, key):
+    if root is None:
+        return False
+    if key == root.key:
+        return True
+    branch = root.left if key < root.key else root.right
+    return contains(branch, key)`,
+  },
+  {
+    id: 'python-data-structures-hash-map',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Hash Map',
+    filename: 'hash_map.py',
+    summary:
+      'A hash map turns a key into a bucket index with a hash function, then stores the pair there. When two keys land in the same bucket, the list holds both — put overwrites a match, get scans the chain.',
+    code: `class HashMap:
+    def __init__(self, size=8):
+        self.buckets = [[] for _ in range(size)]
+
+    def _index(self, key):
+        return hash(key) % len(self.buckets)
+
+    def put(self, key, value):
+        bucket = self.buckets[self._index(key)]
+        for i, (k, _) in enumerate(bucket):
+            if k == key:
+                bucket[i] = (key, value)
+                return
+        bucket.append((key, value))
+
+    def get(self, key):
+        for k, v in self.buckets[self._index(key)]:
+            if k == key:
+                return v
+        raise KeyError(key)`,
+  },
+  {
+    id: 'python-data-structures-min-heap',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Min-Heap',
+    filename: 'min_heap.py',
+    summary:
+      "A binary heap lives in a flat array where a node's children sit at 2i+1 and 2i+2. push appends, then sifts the new value up by swapping with its parent while it's smaller — keeping the minimum at the root.",
+    code: `class MinHeap:
+    def __init__(self):
+        self.data = []
+
+    def push(self, value):
+        self.data.append(value)
+        self._sift_up(len(self.data) - 1)
+
+    def _sift_up(self, i):
+        while i > 0:
+            parent = (i - 1) // 2
+            if self.data[i] >= self.data[parent]:
+                break
+            self.data[i], self.data[parent] = self.data[parent], self.data[i]
+            i = parent
+
+    def peek(self):
+        return self.data[0]`,
+  },
+  {
+    id: 'python-data-structures-graph',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Graph',
+    filename: 'graph.py',
+    summary:
+      'An adjacency list maps each vertex to its neighbours. add_edge records the link both ways for an undirected graph, and bfs spreads out level by level using a queue and a visited set to avoid revisiting.',
+    code: `from collections import deque
+
+class Graph:
+    def __init__(self):
+        self.adj = {}
+
+    def add_edge(self, u, v):
+        self.adj.setdefault(u, []).append(v)
+        self.adj.setdefault(v, []).append(u)
+
+    def bfs(self, start):
+        seen = {start}
+        queue = deque([start])
+        while queue:
+            node = queue.popleft()
+            yield node
+            for nb in self.adj.get(node, []):
+                if nb not in seen:
+                    seen.add(nb)
+                    queue.append(nb)`,
+  },
+  {
+    id: 'python-data-structures-trie',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Trie',
+    filename: 'trie.py',
+    summary:
+      'A trie stores words along shared prefix paths, one node per character. insert walks the word creating children as needed and flags the final node; search follows the same path and checks that end flag.',
+    code: `class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word):
+        node = self.root
+        for ch in word:
+            node = node.children.setdefault(ch, TrieNode())
+        node.is_word = True
+
+    def search(self, word):
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                return False
+            node = node.children[ch]
+        return node.is_word`,
+  },
+  {
+    id: 'python-data-structures-union-find',
+    langId: 'python',
+    category: 'data-structures',
+    title: 'Union-Find',
+    filename: 'union_find.py',
+    summary:
+      'Disjoint-set tracks which group each element belongs to by pointing at a representative parent. find flattens the chain as it climbs (path compression), and union joins two groups by linking one root to the other.',
+    code: `class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+
+    def find(self, x):
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra != rb:
+            self.parent[ra] = rb`,
+  },
 ];

@@ -72,3 +72,39 @@
     padding: 0 12px;
   }
 }
+
+/* --- tactile feel: press/hover micro-interactions (no visual/layout changes) --- */
+
+/* the accent mini-fab: tiny hover lift, snappy squeeze on press */
+.prefs {
+  transition: transform var(--press-base) var(--ease-spring),
+    box-shadow var(--press-base) var(--ease-out);
+}
+.prefs:hover {
+  transform: translateY(-1px);
+}
+.prefs:active {
+  transform: scale(0.94);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--accent) 30%, transparent);
+  transition-duration: var(--press-fast);
+}
+
+/* brand wordmark: barely-there push on press */
+.brand {
+  transition: transform var(--press-base) var(--ease-spring);
+}
+.brand:active {
+  transform: scale(0.98);
+  transition-duration: var(--press-fast);
+}
+
+/* respect reduced-motion: drop the movement, keep colour/shadow feedback */
+@media (prefers-reduced-motion: reduce) {
+  .prefs,
+  .prefs:hover,
+  .prefs:active,
+  .brand,
+  .brand:active {
+    transform: none;
+  }
+}

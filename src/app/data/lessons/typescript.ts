@@ -565,4 +565,279 @@ function reverseList(head: ListNode | null): ListNode | null {
   return prev;
 }`,
   },
+
+  // ── data structures ──────────────────────────────────────────────────────
+  {
+    id: 'typescript-data-structures-stack',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Stack',
+    filename: 'stack.ts',
+    summary:
+      'A stack is last-in, first-out: the value you push most recently is the one pop hands back. Backed by an array, push appends to the end and pop trims it — both touch only the top.',
+    code: `class Stack<T> {
+  private items: T[] = [];
+
+  push(value: T): void {
+    this.items.push(value);
+  }
+
+  pop(): T | undefined {
+    return this.items.pop();
+  }
+
+  peek(): T | undefined {
+    return this.items[this.items.length - 1];
+  }
+}`,
+  },
+  {
+    id: 'typescript-data-structures-queue',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Queue',
+    filename: 'queue.ts',
+    summary:
+      'A queue is first-in, first-out: values leave in the order they arrived. enqueue adds to the back and dequeue removes from the front, mirroring a line at a counter.',
+    code: `class Queue<T> {
+  private items: T[] = [];
+
+  enqueue(value: T): void {
+    this.items.push(value);
+  }
+
+  dequeue(): T | undefined {
+    return this.items.shift();
+  }
+
+  get size(): number {
+    return this.items.length;
+  }
+}`,
+  },
+  {
+    id: 'typescript-data-structures-singly-linked-list',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Singly Linked List',
+    filename: 'singly_linked_list.ts',
+    summary:
+      'Each node holds a value and a link to the next, so the list grows one cell at a time. prepend splices a new node in at the head, and traverse follows next from the head until it hits null.',
+    code: `class Node<T> {
+  next: Node<T> | null = null;
+  constructor(public value: T) {}
+}
+
+class LinkedList<T> {
+  head: Node<T> | null = null;
+
+  prepend(value: T): void {
+    const node = new Node(value);
+    node.next = this.head;
+    this.head = node;
+  }
+
+  *traverse(): Generator<T> {
+    for (let n = this.head; n; n = n.next) yield n.value;
+  }
+}`,
+  },
+  {
+    id: 'typescript-data-structures-doubly-linked-list',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Doubly Linked List',
+    filename: 'doubly_linked_list.ts',
+    summary:
+      'Every node keeps links both ways, so you can walk forward or back. insertAfter wires the new node between a node and its old successor, rejoining all four prev/next links.',
+    code: `class Node<T> {
+  prev: Node<T> | null = null;
+  next: Node<T> | null = null;
+  constructor(public value: T) {}
+}
+
+function insertAfter<T>(node: Node<T>, value: T): Node<T> {
+  const fresh = new Node(value);
+  fresh.prev = node;
+  fresh.next = node.next;
+  if (node.next) node.next.prev = fresh;
+  node.next = fresh;
+  return fresh;
+}`,
+  },
+  {
+    id: 'typescript-data-structures-binary-search-tree',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Binary Search Tree',
+    filename: 'binary_search_tree.ts',
+    summary:
+      'A BST keeps smaller values left and larger right, so each comparison discards half the tree. insert descends to the empty slot, and contains follows the same path to find a value.',
+    code: `class Node {
+  left: Node | null = null;
+  right: Node | null = null;
+  constructor(public value: number) {}
+}
+
+function insert(root: Node | null, value: number): Node {
+  if (!root) return new Node(value);
+  if (value < root.value) root.left = insert(root.left, value);
+  else root.right = insert(root.right, value);
+  return root;
+}
+
+function contains(root: Node | null, value: number): boolean {
+  if (!root) return false;
+  if (value === root.value) return true;
+  return value < root.value
+    ? contains(root.left, value)
+    : contains(root.right, value);
+}`,
+  },
+  {
+    id: 'typescript-data-structures-hash-map',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Hash Map',
+    filename: 'hash_map.ts',
+    summary:
+      'A hash map turns a key into a bucket index, then stores key/value pairs there. When two keys collide in the same bucket, both live in it and get scans the list for a match.',
+    code: `class HashMap<V> {
+  private buckets: [string, V][][] = Array.from({ length: 16 }, () => []);
+
+  private hash(key: string): number {
+    let h = 0;
+    for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) % this.buckets.length;
+    return h;
+  }
+
+  put(key: string, value: V): void {
+    const bucket = this.buckets[this.hash(key)];
+    const pair = bucket.find(([k]) => k === key);
+    if (pair) pair[1] = value;
+    else bucket.push([key, value]);
+  }
+
+  get(key: string): V | undefined {
+    return this.buckets[this.hash(key)].find(([k]) => k === key)?.[1];
+  }
+}`,
+  },
+  {
+    id: 'typescript-data-structures-min-heap',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Min-Heap',
+    filename: 'min_heap.ts',
+    summary:
+      'A binary heap packs a tree into an array, where a node at i parents 2i+1 and 2i+2. push appends the value then sifts it up, swapping with its parent until the smallest sits on top.',
+    code: `class MinHeap {
+  private heap: number[] = [];
+
+  push(value: number): void {
+    this.heap.push(value);
+    let i = this.heap.length - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.heap[parent] <= this.heap[i]) break;
+      [this.heap[parent], this.heap[i]] = [this.heap[i], this.heap[parent]];
+      i = parent;
+    }
+  }
+
+  peek(): number | undefined {
+    return this.heap[0];
+  }
+}`,
+  },
+  {
+    id: 'typescript-data-structures-graph',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Graph',
+    filename: 'graph.ts',
+    summary:
+      'An adjacency list maps each vertex to its neighbours, so edges live right beside the nodes they touch. addEdge records both directions, and bfs fans out level by level from a start.',
+    code: `class Graph {
+  private adj = new Map<string, string[]>();
+  addEdge(a: string, b: string): void {
+    (this.adj.get(a) ?? this.adj.set(a, []).get(a)!).push(b);
+    (this.adj.get(b) ?? this.adj.set(b, []).get(b)!).push(a);
+  }
+  bfs(start: string): string[] {
+    const seen = new Set([start]);
+    const queue = [start];
+    const order: string[] = [];
+    while (queue.length) {
+      const node = queue.shift()!;
+      order.push(node);
+      for (const next of this.adj.get(node) ?? []) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+    return order;
+  }
+}`,
+  },
+  {
+    id: 'typescript-data-structures-trie',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Trie',
+    filename: 'trie.ts',
+    summary:
+      'A trie stores words by sharing prefixes: each node maps a character to a child, so common starts cost nothing extra. insert walks the word creating nodes, and search confirms the end flag.',
+    code: `class TrieNode {
+  children = new Map<string, TrieNode>();
+  end = false;
+}
+class Trie {
+  private root = new TrieNode();
+  insert(word: string): void {
+    let node = this.root;
+    for (const ch of word) {
+      node = node.children.get(ch) ?? node.children.set(ch, new TrieNode()).get(ch)!;
+    }
+    node.end = true;
+  }
+  search(word: string): boolean {
+    let node: TrieNode | undefined = this.root;
+    for (const ch of word) {
+      node = node.children.get(ch);
+      if (!node) return false;
+    }
+    return node.end;
+  }
+}`,
+  },
+  {
+    id: 'typescript-data-structures-union-find',
+    langId: 'typescript',
+    category: 'data-structures',
+    title: 'Union-Find',
+    filename: 'union_find.ts',
+    summary:
+      'Disjoint sets track which group each element belongs to via a parent array. find chases parents to the root and flattens the path on the way, so union just points one root at the other.',
+    code: `class UnionFind {
+  private parent: number[];
+
+  constructor(n: number) {
+    this.parent = Array.from({ length: n }, (_, i) => i);
+  }
+
+  find(x: number): number {
+    while (this.parent[x] !== x) {
+      this.parent[x] = this.parent[this.parent[x]];
+      x = this.parent[x];
+    }
+    return x;
+  }
+
+  union(a: number, b: number): void {
+    this.parent[this.find(a)] = this.find(b);
+  }
+}`,
+  },
 ];

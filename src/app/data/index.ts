@@ -3,6 +3,7 @@ import { C_LESSONS } from './lessons/c';
 import { TYPESCRIPT_LESSONS } from './lessons/typescript';
 import { PYTHON_LESSONS } from './lessons/python';
 import { RUST_LESSONS } from './lessons/rust';
+import { SQL_LESSONS } from './lessons/sql';
 
 export { LANGUAGES } from './languages';
 export { CATEGORIES } from './categories';
@@ -17,6 +18,7 @@ export const LESSONS: Lesson[] = [
   ...TYPESCRIPT_LESSONS,
   ...PYTHON_LESSONS,
   ...RUST_LESSONS,
+  ...SQL_LESSONS,
 ];
 
 /** The lessons for one language + category, in declared order. */

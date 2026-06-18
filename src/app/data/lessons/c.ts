@@ -652,4 +652,302 @@ struct Node *reverse(struct Node *head) {
     return prev;
 }`,
   },
+
+  // ── data structures ──────────────────────────────────────────────────────
+  {
+    id: 'c-data-structures-stack',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Stack (LIFO)',
+    filename: 'stack.c',
+    summary:
+      'A stack hands back what you most recently put in — last in, first out. Backed by a plain array and a top index, push writes at top then steps it up, and pop steps down first to reach the live element.',
+    code: `#define CAP 64
+
+typedef struct {
+    int data[CAP];
+    int top;
+} Stack;
+
+void push(Stack *s, int value) {
+    if (s->top < CAP) s->data[s->top++] = value;
+}
+
+int pop(Stack *s) {
+    return s->data[--s->top];
+}`,
+  },
+  {
+    id: 'c-data-structures-queue',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Queue (FIFO)',
+    filename: 'queue.c',
+    summary:
+      'A queue serves in arrival order — first in, first out. Two indices chase each other around a fixed array: enqueue writes at tail, dequeue reads at head, and % CAP wraps each one back to the start.',
+    code: `#define CAP 64
+
+typedef struct {
+    int data[CAP];
+    int head, tail;
+} Queue;
+
+void enqueue(Queue *q, int value) {
+    q->data[q->tail++ % CAP] = value;
+}
+
+int dequeue(Queue *q) {
+    return q->data[q->head++ % CAP];
+}`,
+  },
+  {
+    id: 'c-data-structures-singly-linked-list',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Singly Linked List',
+    filename: 'singly_linked_list.c',
+    summary:
+      'Each node holds a value and a pointer to the next, so the list is just a chain of mallocs. prepend builds a node whose next is the old head and returns it; traverse follows the next links until one is NULL.',
+    code: `#include <stdlib.h>
+#include <stdio.h>
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+Node *prepend(Node *head, int value) {
+    Node *node = malloc(sizeof(Node));
+    node->value = value;
+    node->next = head;
+    return node;
+}
+
+void traverse(Node *head) {
+    for (Node *n = head; n != NULL; n = n->next) {
+        printf("%d ", n->value);
+    }
+    printf("\\n");
+}`,
+  },
+  {
+    id: 'c-data-structures-doubly-linked-list',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Doubly Linked List',
+    filename: 'doubly_linked_list.c',
+    summary:
+      'A doubly linked node carries both prev and next, so you can walk in either direction. Splicing fresh in after node means wiring four pointers — guarding the case where node was the last one and has no successor.',
+    code: `typedef struct Node {
+    int value;
+    struct Node *prev, *next;
+} Node;
+
+void insert_after(Node *node, Node *fresh) {
+    fresh->prev = node;
+    fresh->next = node->next;
+    if (node->next != NULL) {
+        node->next->prev = fresh;
+    }
+    node->next = fresh;
+}`,
+  },
+  {
+    id: 'c-data-structures-binary-search-tree',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Binary Search Tree',
+    filename: 'binary_search_tree.c',
+    summary:
+      'Every node keeps smaller keys on its left and larger on its right, so lookups halve the work at each step. insert recurses down to the empty spot; contains follows the same left/right rule with a plain loop.',
+    code: `#include <stdlib.h>
+
+typedef struct Node {
+    int key;
+    struct Node *left, *right;
+} Node;
+
+Node *insert(Node *root, int key) {
+    if (root == NULL) {
+        Node *node = malloc(sizeof(Node));
+        node->key = key;
+        node->left = node->right = NULL;
+        return node;
+    }
+    if (key < root->key) root->left = insert(root->left, key);
+    else if (key > root->key) root->right = insert(root->right, key);
+    return root;
+}
+
+int contains(Node *root, int key) {
+    while (root != NULL) {
+        if (key == root->key) return 1;
+        root = key < root->key ? root->left : root->right;
+    }
+    return 0;
+}`,
+  },
+  {
+    id: 'c-data-structures-hash-map',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Hash Map',
+    filename: 'hash_map.c',
+    summary:
+      "A hash map turns a key into a bucket index, then handles collisions with a small linked list per bucket. hash mixes the string's bytes (the FNV trick) into a slot; put prepends a node and get scans that one chain.",
+    code: `#include <stdlib.h>
+#include <string.h>
+
+#define NBUCKETS 16
+
+typedef struct Entry {
+    const char *key;
+    int value;
+    struct Entry *next;
+} Entry;
+
+unsigned hash(const char *key) {
+    unsigned h = 2166136261u;
+    while (*key) h = (h ^ (unsigned char)*key++) * 16777619u;
+    return h % NBUCKETS;
+}
+
+void put(Entry **buckets, const char *key, int value) {
+    unsigned i = hash(key);
+    Entry *e = malloc(sizeof(Entry));
+    e->key = key;
+    e->value = value;
+    e->next = buckets[i];
+    buckets[i] = e;
+}
+
+int get(Entry **buckets, const char *key) {
+    for (Entry *e = buckets[hash(key)]; e != NULL; e = e->next) {
+        if (strcmp(e->key, key) == 0) return e->value;
+    }
+    return -1;
+}`,
+  },
+  {
+    id: 'c-data-structures-min-heap',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Min-Heap',
+    filename: 'min_heap.c',
+    summary:
+      'A binary heap lives in a flat array where child i sits at parent (i-1)/2, no pointers needed. push appends at the end, then sifts the new value up past any larger parent until the smallest sits at index 0.',
+    code: `#define CAP 64
+
+typedef struct {
+    int data[CAP];
+    int size;
+} MinHeap;
+
+void push(MinHeap *h, int value) {
+    int i = h->size++;
+    h->data[i] = value;
+    while (i > 0 && h->data[(i - 1) / 2] > h->data[i]) {
+        int parent = (i - 1) / 2;
+        int tmp = h->data[i];
+        h->data[i] = h->data[parent];
+        h->data[parent] = tmp;
+        i = parent;
+    }
+}`,
+  },
+  {
+    id: 'c-data-structures-graph',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Graph (Adjacency List)',
+    filename: 'graph.c',
+    summary:
+      "An adjacency list stores, per vertex, a linked list of the vertices it connects to — far leaner than a full matrix when edges are sparse. add_edge prepends an edge node both ways for an undirected graph; neighbours walks one vertex's chain.",
+    code: `#include <stdlib.h>
+#include <stdio.h>
+
+#define MAX_V 16
+
+typedef struct Edge {
+    int to;
+    struct Edge *next;
+} Edge;
+
+typedef struct {
+    Edge *adj[MAX_V];
+} Graph;
+
+void add_link(Graph *g, int u, int v) {
+    Edge *e = malloc(sizeof(Edge));
+    e->to = v;
+    e->next = g->adj[u];
+    g->adj[u] = e;
+}
+
+void add_edge(Graph *g, int u, int v) {
+    add_link(g, u, v);
+    add_link(g, v, u);
+}
+
+void neighbours(Graph *g, int u) {
+    for (Edge *e = g->adj[u]; e != NULL; e = e->next) {
+        printf("%d ", e->to);
+    }
+    printf("\\n");
+}`,
+  },
+  {
+    id: 'c-data-structures-trie',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Trie',
+    filename: 'trie.c',
+    summary:
+      'A trie spells words out one letter at a time, branching on each of the 26 children. insert walks the word, creating missing nodes, and flags the last as a word end; search retraces the path and reads that flag.',
+    code: `#include <stdlib.h>
+
+typedef struct Trie {
+    struct Trie *child[26];
+    int is_word;
+} Trie;
+
+void insert(Trie *root, const char *word) {
+    for (; *word; word++) {
+        int i = *word - 'a';
+        if (root->child[i] == NULL) {
+            root->child[i] = calloc(1, sizeof(Trie));
+        }
+        root = root->child[i];
+    }
+    root->is_word = 1;
+}
+
+int search(Trie *root, const char *word) {
+    for (; *word; word++) {
+        root = root->child[*word - 'a'];
+        if (root == NULL) return 0;
+    }
+    return root->is_word;
+}`,
+  },
+  {
+    id: 'c-data-structures-union-find',
+    langId: 'c',
+    category: 'data-structures',
+    title: 'Union-Find',
+    filename: 'union_find.c',
+    summary:
+      'Disjoint sets answer "are these two in the same group?" by giving each group one root. find climbs parent links to the root, halving the path as it goes so later calls are nearly instant; union just points one root at the other.',
+    code: `int find(int *parent, int x) {
+    while (parent[x] != x) {
+        parent[x] = parent[parent[x]];
+        x = parent[x];
+    }
+    return x;
+}
+
+void union_sets(int *parent, int a, int b) {
+    parent[find(parent, a)] = find(parent, b);
+}`,
+  },
 ];

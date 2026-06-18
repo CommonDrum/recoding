@@ -94,3 +94,49 @@
     padding: 96px 16px 48px;
   }
 }
+
+/* ---- tactile micro-interactions (feel only, no visual property changes) ---- */
+
+/* .cta: Material press is global; add a subtle premium hover lift */
+.cta {
+  transition: transform var(--press-base) var(--ease-out),
+    box-shadow var(--press-base) var(--ease-out);
+}
+.cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.cta:active {
+  transform: translateY(1px) scale(0.96);
+  transition: transform var(--press-fast) var(--ease-spring),
+    box-shadow var(--press-fast) var(--ease-spring);
+}
+.cta:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 3px;
+}
+
+/* .how-list li: quiet hover affordance — nudge item + its accent "›" marker */
+.how-list li {
+  transition: transform var(--press-base) var(--ease-out);
+}
+.how-list li::before {
+  transition: transform var(--press-base) var(--ease-out);
+}
+.how-list li:hover {
+  transform: translateX(2px);
+}
+.how-list li:hover::before {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta:hover,
+  .cta:active {
+    transform: none;
+  }
+  .how-list li:hover,
+  .how-list li:hover::before {
+    transform: none;
+  }
+}

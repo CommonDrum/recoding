@@ -11,11 +11,13 @@
   --container: 1180px;
   /* fixed chrome heights so the home view can fit the viewport without scrolling */
   --topbar-h: 56px;
-  --adbar-h: 112px;
+  /* ads are off for now — reserve 0 height. Restore to 112px (and re-add
+     <ad-slot /> in home.html) to bring the ad bar back. */
+  --adbar-h: 0px;
 }
 
 :root,
-[data-theme="catppuccin"] {
+[data-theme='catppuccin'] {
   --bg-1: #1e1e2e;
   --bg-2: #11111b;
   --surface: rgba(30, 30, 46, 0.82);
@@ -36,7 +38,7 @@
   --tok-plain: #cdd6f4;
 }
 
-[data-theme="tokyo-night"] {
+[data-theme='tokyo-night'] {
   --bg-1: #1a1b26;
   --bg-2: #16161e;
   --surface: rgba(26, 27, 38, 0.82);
@@ -57,7 +59,7 @@
   --tok-plain: #c0caf5;
 }
 
-[data-theme="dracula"] {
+[data-theme='dracula'] {
   --bg-1: #282a36;
   --bg-2: #21222c;
   --surface: rgba(40, 42, 54, 0.82);
@@ -78,7 +80,7 @@
   --tok-plain: #f8f8f2;
 }
 
-[data-theme="gruvbox"] {
+[data-theme='gruvbox'] {
   --bg-1: #282828;
   --bg-2: #1d2021;
   --surface: rgba(40, 40, 40, 0.85);
@@ -99,7 +101,7 @@
   --tok-plain: #ebdbb2;
 }
 
-[data-theme="nord"] {
+[data-theme='nord'] {
   --bg-1: #2e3440;
   --bg-2: #272c36;
   --surface: rgba(46, 52, 64, 0.85);
@@ -120,7 +122,7 @@
   --tok-plain: #d8dee9;
 }
 
-[data-theme="everforest"] {
+[data-theme='everforest'] {
   --bg-1: #2d353b;
   --bg-2: #232a2e;
   --surface: rgba(45, 53, 59, 0.85);
@@ -171,6 +173,50 @@ body {
   min-height: 100vh;
   background: radial-gradient(circle at 50% 22%, var(--bg-1), var(--bg-2)) fixed;
   color: var(--text);
-  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  transition: background 0.45s ease, color 0.45s ease;
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  transition:
+    background 0.45s ease,
+    color 0.45s ease;
+}
+
+/* ── Tactile tokens ────────────────────────────────────────────────────────
+   Shared motion vocabulary for the whole app. Defined ONLY here; every other
+   stylesheet just references these. About FEEL, not looks — no colour/size.
+   ------------------------------------------------------------------------- */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* gentle overshoot, for press-release */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* smooth deceleration, for hover */
+  --press-fast: 90ms;
+  --press-base: 180ms;
+}
+
+/* ── Tactile feel ──────────────────────────────────────────────────────────
+   Global press/focus micro-interactions. Material's own ripple composes fine
+   with a transform on the host element.
+   ------------------------------------------------------------------------- */
+
+/* Snappy physical push for every Material button, settling back via the spring */
+.mat-mdc-button-base {
+  transition: transform var(--press-base) var(--ease-spring);
+}
+.mat-mdc-button-base:active {
+  transform: scale(0.96);
+  transition-duration: var(--press-fast);
+}
+
+/* Keyboard focus ring — accessibility, kept always (even under reduced motion) */
+a:focus-visible,
+button:focus-visible,
+.mat-mdc-button-base:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Respect reduced-motion: drop the movement, keep the colour/opacity feedback */
+@media (prefers-reduced-motion: reduce) {
+  .mat-mdc-button-base:active {
+    transform: none;
+  }
 }

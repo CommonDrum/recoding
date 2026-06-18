@@ -103,7 +103,17 @@ export class CodeTyper implements OnDestroy {
   private readonly nowTick = signal(0);
   private timer?: ReturnType<typeof setInterval>;
 
+  /** Web Audio handles — created lazily on the first keystroke, reused thereafter */
   private ac?: AudioContext;
+  private masterGain?: GainNode;
+  private noiseBuf?: AudioBuffer;
+
+  /**
+   * True while keys are actively flowing; flips back to false after a short idle
+   * so the caret can resume its gentle blink. Bound to `.typing` in the template.
+   */
+  protected readonly typing = signal(false);
+  private idleTimer?: ReturnType<typeof setTimeout>;
 
   private readonly editorRef = viewChild<ElementRef<HTMLDivElement>>('editor');
 
@@ -196,6 +206,8 @@ export class CodeTyper implements OnDestroy {
   protected restart(): void {
     this.stopTimer();
     this.attempt.set(blankAttempt(this.source().length));
+    this.typing.set(false);
+    if (this.idleTimer) clearTimeout(this.idleTimer);
     this.stopped.emit();
   }
 
@@ -217,6 +229,7 @@ export class CodeTyper implements OnDestroy {
         for (let i = np; i < p; i++) states[i] = undefined;
         // cumulative tallies are intentionally left untouched — you can't erase a mistake
         this.attempt.set({ ...a, pos: np, states, streak: 0 });
+        this.markTyping();
       }
       e.preventDefault();
       return;
@@ -229,6 +242,7 @@ export class CodeTyper implements OnDestroy {
     if (typed === null || p >= code.length) return;
 
     e.preventDefault();
+    this.markTyping();
 
     const first = !a.start;
     if (first) {
@@ -261,13 +275,20 @@ export class CodeTyper implements OnDestroy {
       states,
     });
 
-    // a rising blip on a hit (brighter the longer the streak), a low one on a miss
-    if (ok) this.tone(360 + Math.min(streak, 24) * 14, 0.05, 0.07, 'sine');
-    else this.tone(140, 0.04, 0.13, 'sine');
+    // tactile feedback: a soft mechanical thock on a hit (brighter the longer the
+    // streak), a duller thud plus a short haptic buzz on a miss
+    if (ok) {
+      this.thock(streak);
+    } else {
+      this.thud();
+      this.buzz(12);
+    }
 
     if (np >= code.length) {
       this.stopTimer(); // freeze final wpm
       this.stopped.emit(); // finished → leave focus mode
+      this.chime(); // a small, pleasant arpeggio to land the run
+      this.buzz([14, 40, 22]);
     }
   }
 
@@ -290,6 +311,7 @@ export class CodeTyper implements OnDestroy {
 
   ngOnDestroy(): void {
     this.stopTimer();
+    if (this.idleTimer) clearTimeout(this.idleTimer);
   }
 
   /**
@@ -320,20 +342,125 @@ export class CodeTyper implements OnDestroy {
     return i === p ? p - 1 : i; // always delete at least one char
   }
 
-  private tone(freq: number, gain: number, dur: number, type: OscillatorType): void {
-    if (this.muted()) return;
-    const ac = (this.ac ??= new AudioContext());
-    if (ac.state === 'suspended') ac.resume();
+  /** mark a fresh keystroke; the caret holds solid, then blinks again after a beat */
+  private markTyping(): void {
+    this.typing.set(true);
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.idleTimer = setTimeout(() => this.typing.set(false), 700);
+  }
+
+  // ── audio: a small synthesised "mechanical keyboard" — body + click transient ──
+
+  /** lazily create (and resume) the AudioContext; null when muted or unavailable */
+  private ctx(): AudioContext | null {
+    if (this.muted()) return null;
+    try {
+      const ac = (this.ac ??= new AudioContext());
+      if (ac.state === 'suspended') void ac.resume();
+      return ac;
+    } catch {
+      return null;
+    }
+  }
+
+  /** shared output stage so overall loudness lives in one place */
+  private master(ac: AudioContext): GainNode {
+    if (this.masterGain) return this.masterGain;
+    const m = ac.createGain();
+    m.gain.value = 0.9;
+    m.connect(ac.destination);
+    return (this.masterGain = m);
+  }
+
+  /** one short white-noise buffer, reused for every click transient */
+  private noise(ac: AudioContext): AudioBuffer {
+    if (this.noiseBuf) return this.noiseBuf;
+    const len = Math.floor(ac.sampleRate * 0.05);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return (this.noiseBuf = buf);
+  }
+
+  /** a soft mechanical thock: a low triangle body + a band-passed click, brighter with streak */
+  private thock(streak: number): void {
+    const ac = this.ctx();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const bright = Math.min(streak, 20) / 20; // 0..1
+
     const o = ac.createOscillator();
     const g = ac.createGain();
-    o.type = type;
-    o.frequency.value = freq;
-    o.connect(g);
-    g.connect(ac.destination);
-    const t = ac.currentTime;
-    g.gain.setValueAtTime(gain, t);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(150 + bright * 95, t);
+    o.frequency.exponentialRampToValueAtTime(92 + bright * 55, t + 0.06);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.06, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g).connect(this.master(ac));
     o.start(t);
-    o.stop(t + dur);
+    o.stop(t + 0.09);
+
+    const n = ac.createBufferSource();
+    n.buffer = this.noise(ac);
+    const bp = ac.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1700 + bright * 1500;
+    bp.Q.value = 0.8;
+    const ng = ac.createGain();
+    ng.gain.setValueAtTime(0.05 + bright * 0.05, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.02);
+    n.connect(bp).connect(ng).connect(this.master(ac));
+    n.start(t);
+    n.stop(t + 0.03);
+  }
+
+  /** a duller low thud for a miss — no bright click, so errors sound distinct */
+  private thud(): void {
+    const ac = this.ctx();
+    if (!ac) return;
+    const t = ac.currentTime;
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(68, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(this.master(ac));
+    o.start(t);
+    o.stop(t + 0.18);
+  }
+
+  /** a short rising arpeggio at the finish line (C major) */
+  private chime(): void {
+    const ac = this.ctx();
+    if (!ac) return;
+    const t0 = ac.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+    notes.forEach((f, i) => {
+      const t = t0 + i * 0.085;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      o.connect(g).connect(this.master(ac));
+      o.start(t);
+      o.stop(t + 0.55);
+    });
+  }
+
+  /** a tiny haptic pulse on devices that support it (mobile); silent when muted */
+  private buzz(pattern: number | number[]): void {
+    if (this.muted()) return;
+    try {
+      navigator.vibrate?.(pattern);
+    } catch {
+      /* vibration unsupported or blocked — ignore */
+    }
   }
 }

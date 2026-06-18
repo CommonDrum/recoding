@@ -15,4 +15,5 @@ export const LANGUAGES: Language[] = [
   { id: 'typescript', label: 'TypeScript', iconPath: ICON.typescript },
   { id: 'python', label: 'Python', iconPath: ICON.python },
   { id: 'rust', label: 'Rust', iconPath: ICON.rust },
+  { id: 'sql', label: 'SQL', iconPath: ICON.sql },
 ];

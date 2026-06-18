@@ -624,4 +624,311 @@ fn reverse(mut head: Option<Box<Node>>) -> Option<Box<Node>> {
     prev
 }`,
   },
+
+  // ── data structures ──────────────────────────────────────────────────────
+  {
+    id: 'rust-data-structures-stack',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Stack (LIFO)',
+    filename: 'stack.rs',
+    summary:
+      'A stack is last-in, first-out: the value you push most recently is the first to come back out. A Vec already grows from one end, so push and pop wrap it directly, and pop hands back an Option since the stack may be empty.',
+    code: `struct Stack<T> {
+    items: Vec<T>,
+}
+
+impl<T> Stack<T> {
+    fn new() -> Self {
+        Stack { items: Vec::new() }
+    }
+    fn push(&mut self, value: T) {
+        self.items.push(value);
+    }
+    fn pop(&mut self) -> Option<T> {
+        self.items.pop()
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-queue',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Queue (FIFO)',
+    filename: 'queue.rs',
+    summary:
+      "A queue is first-in, first-out: values leave in the order they arrived. Backing it with a VecDeque lets you push onto the back and pop from the front in O(1), which a plain Vec can't do cheaply.",
+    code: `use std::collections::VecDeque;
+
+struct Queue<T> {
+    items: VecDeque<T>,
+}
+
+impl<T> Queue<T> {
+    fn new() -> Self {
+        Queue { items: VecDeque::new() }
+    }
+    fn enqueue(&mut self, value: T) {
+        self.items.push_back(value);
+    }
+    fn dequeue(&mut self) -> Option<T> {
+        self.items.pop_front()
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-singly-linked-list',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Singly Linked List',
+    filename: 'singly_linked_list.rs',
+    summary:
+      'Each node owns a boxed link to the next, so the list is a chain of heap allocations. prepend hangs a new node in front by taking the old head with Option::take, and traversal just follows next until it runs out.',
+    code: `struct Node {
+    value: i32,
+    next: Option<Box<Node>>,
+}
+
+struct List {
+    head: Option<Box<Node>>,
+}
+
+impl List {
+    fn prepend(&mut self, value: i32) {
+        let node = Box::new(Node { value, next: self.head.take() });
+        self.head = Some(node);
+    }
+    fn traverse(&self) {
+        let mut cur = &self.head;
+        while let Some(node) = cur {
+            print!("{} ", node.value);
+            cur = &node.next;
+        }
+        println!();
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-doubly-linked-list',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Doubly Linked List',
+    filename: 'doubly_linked_list.rs',
+    summary:
+      "A doubly linked node points both ways, so two nodes share ownership of each other: Rc gives shared ownership and RefCell allows the runtime mutation. insert_after splices a node in by rewiring four links: the new node's prev and next and its neighbours' pointers.",
+    code: `use std::cell::RefCell;
+use std::rc::Rc;
+
+type Link = Option<Rc<RefCell<Node>>>;
+
+struct Node {
+    value: i32,
+    prev: Link,
+    next: Link,
+}
+
+fn insert_after(node: &Rc<RefCell<Node>>, value: i32) {
+    let next = node.borrow().next.clone();
+    let fresh = Rc::new(RefCell::new(Node {
+        value,
+        prev: Some(node.clone()),
+        next: next.clone(),
+    }));
+    if let Some(n) = next {
+        n.borrow_mut().prev = Some(fresh.clone());
+    }
+    node.borrow_mut().next = Some(fresh);
+}`,
+  },
+  {
+    id: 'rust-data-structures-binary-search-tree',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Binary Search Tree',
+    filename: 'binary_search_tree.rs',
+    summary:
+      'A BST keeps smaller values to the left and larger to the right, so every operation walks one path down instead of the whole tree. insert recurses toward the correct empty slot; contains follows the same comparisons to find a value in O(log n) on a balanced tree.',
+    code: `struct Node {
+    value: i32,
+    left: Option<Box<Node>>,
+    right: Option<Box<Node>>,
+}
+
+impl Node {
+    fn insert(&mut self, value: i32) {
+        let side = if value < self.value { &mut self.left } else { &mut self.right };
+        match side {
+            Some(node) => node.insert(value),
+            None => *side = Some(Box::new(Node { value, left: None, right: None })),
+        }
+    }
+    fn contains(&self, value: i32) -> bool {
+        if value == self.value {
+            return true;
+        }
+        let side = if value < self.value { &self.left } else { &self.right };
+        side.as_ref().is_some_and(|node| node.contains(value))
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-hash-map',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Hash Map',
+    filename: 'hash_map.rs',
+    summary:
+      'A hash map turns a key into a bucket index with a hash function, then stores key/value pairs in that bucket. When two keys land in the same bucket they share it (a collision), so get scans the bucket for an exact key match.',
+    code: `struct HashMap {
+    buckets: Vec<Vec<(String, i32)>>,
+}
+
+impl HashMap {
+    fn hash(&self, key: &str) -> usize {
+        key.bytes()
+            .fold(0usize, |h, b| h.wrapping_mul(31).wrapping_add(b as usize))
+            % self.buckets.len()
+    }
+    fn put(&mut self, key: &str, value: i32) {
+        let index = self.hash(key);
+        let bucket = &mut self.buckets[index];
+        for entry in bucket.iter_mut() {
+            if entry.0 == key {
+                entry.1 = value;
+                return;
+            }
+        }
+        bucket.push((key.to_string(), value));
+    }
+    fn get(&self, key: &str) -> Option<i32> {
+        self.buckets[self.hash(key)].iter().find(|e| e.0 == key).map(|e| e.1)
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-min-heap',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Min-Heap',
+    filename: 'min_heap.rs',
+    summary:
+      "A binary heap lives in a flat Vec: the children of index i sit at 2i+1 and 2i+2. push appends the value, then sifts it up by swapping with its parent while it's smaller, until the smallest value has bubbled to the root at index 0.",
+    code: `struct MinHeap {
+    items: Vec<i32>,
+}
+
+impl MinHeap {
+    fn push(&mut self, value: i32) {
+        self.items.push(value);
+        let mut i = self.items.len() - 1;
+        while i > 0 {
+            let parent = (i - 1) / 2;
+            if self.items[parent] <= self.items[i] {
+                break;
+            }
+            self.items.swap(parent, i);
+            i = parent;
+        }
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-graph',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Graph (Adjacency List)',
+    filename: 'graph.rs',
+    summary:
+      'An adjacency list maps each node to its neighbours, so an edge just appends to two lists. bfs explores outward in rings from the start, using a queue for the frontier and a seen list so each node is visited once.',
+    code: `use std::collections::{HashMap, VecDeque};
+
+struct Graph {
+    adj: HashMap<i32, Vec<i32>>,
+}
+
+impl Graph {
+    fn add_edge(&mut self, from: i32, to: i32) {
+        self.adj.entry(from).or_default().push(to);
+        self.adj.entry(to).or_default().push(from);
+    }
+    fn bfs(&self, start: i32) -> Vec<i32> {
+        let mut seen = vec![start];
+        let mut queue = VecDeque::from([start]);
+        while let Some(node) = queue.pop_front() {
+            for &next in self.adj.get(&node).into_iter().flatten() {
+                if !seen.contains(&next) {
+                    seen.push(next);
+                    queue.push_back(next);
+                }
+            }
+        }
+        seen
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-trie',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Trie (Prefix Tree)',
+    filename: 'trie.rs',
+    summary:
+      'A trie stores words by sharing their common prefixes: each node holds a child per next character. insert walks the word, creating nodes as needed, and marks the final one as an end so search can tell a stored word from a mere prefix.',
+    code: `use std::collections::HashMap;
+
+#[derive(Default)]
+struct Trie {
+    children: HashMap<char, Trie>,
+    end: bool,
+}
+
+impl Trie {
+    fn insert(&mut self, word: &str) {
+        let mut node = self;
+        for ch in word.chars() {
+            node = node.children.entry(ch).or_default();
+        }
+        node.end = true;
+    }
+    fn search(&self, word: &str) -> bool {
+        let mut node = self;
+        for ch in word.chars() {
+            match node.children.get(&ch) {
+                Some(next) => node = next,
+                None => return false,
+            }
+        }
+        node.end
+    }
+}`,
+  },
+  {
+    id: 'rust-data-structures-union-find',
+    langId: 'rust',
+    category: 'data-structures',
+    title: 'Union-Find',
+    filename: 'union_find.rs',
+    summary:
+      'Union-find tracks disjoint sets by giving each set a representative root. find walks parent links to that root and rewrites them on the way back (path compression) so later lookups are nearly flat; union just points one root at the other.',
+    code: `struct UnionFind {
+    parent: Vec<usize>,
+}
+
+impl UnionFind {
+    fn new(n: usize) -> Self {
+        UnionFind { parent: (0..n).collect() }
+    }
+    fn find(&mut self, x: usize) -> usize {
+        if self.parent[x] != x {
+            self.parent[x] = self.find(self.parent[x]);
+        }
+        self.parent[x]
+    }
+    fn union(&mut self, a: usize, b: usize) {
+        let ra = self.find(a);
+        let rb = self.find(b);
+        self.parent[ra] = rb;
+    }
+}`,
+  },
 ];

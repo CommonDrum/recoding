@@ -5,7 +5,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { CodeTyper } from '../code-typer/code-typer';
-import { AdSlot } from '../ad-slot/ad-slot';
 import { LangIcon } from '../lang-icon/lang-icon';
 import { CategoryId, Lesson } from '../lesson';
 import { CATEGORIES, LANGUAGES, LESSONS } from '../data';
@@ -15,7 +14,6 @@ import { PreferencesService } from '../preferences.service';
   selector: 'app-home',
   imports: [
     CodeTyper,
-    AdSlot,
     LangIcon,
     MatButtonModule,
     MatCheckboxModule,

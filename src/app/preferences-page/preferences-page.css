@@ -55,7 +55,7 @@
   border-radius: 14px;
   cursor: pointer;
   font: inherit;
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform var(--press-base) var(--ease-out), border-color var(--press-base) var(--ease-out), box-shadow var(--press-base) var(--ease-out);
 }
 .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 .card.selected {
@@ -138,3 +138,20 @@
 .name { font-size: 15px; font-weight: 600; color: var(--text); }
 .origin { font-size: 11px; color: var(--text-dim); opacity: 0.8; }
 .blurb { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-dim); }
+
+/* --- tactile micro-interactions --- */
+.card:active {
+  transform: translateY(-1px) scale(0.985);
+  transition: transform var(--press-fast) var(--ease-spring);
+}
+.card:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .card:active {
+    transform: none;
+  }
+}

@@ -97,3 +97,59 @@
     flex-basis: 100%;
   }
 }
+
+/* ── tactile polish: press/hover/focus micro-interactions (feel only) ──────
+   The global :active squeeze already covers the press for Material buttons;
+   these rules add the component-level hover/focus feedback. Colours, layout,
+   sizes, spacing and fonts are untouched. */
+
+/* language & category dropdown triggers: a subtle hover brighten so the quiet
+   stock mat-buttons read as interactive */
+.toolbar > button[mat-button] {
+  transition: background-color var(--press-base) var(--ease-out);
+}
+.toolbar > button[mat-button]:hover {
+  background-color: var(--surface-2);
+}
+.toolbar > button[mat-button]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 3px;
+}
+
+/* shuffle: a small premium lift on hover (global :active handles the squeeze) */
+.reroll {
+  transition:
+    transform var(--press-base) var(--ease-spring),
+    background-color var(--press-base) var(--ease-out);
+}
+.reroll:hover:not([disabled]) {
+  transform: translateY(-1px);
+}
+.reroll:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 3px;
+}
+
+/* skip-indentation checkbox: brighten the label toward --text on hover so it
+   feels responsive to the pointer */
+.skip-indent .mdc-label,
+.skip-indent label {
+  transition: color var(--press-base) var(--ease-out);
+}
+.skip-indent:hover .mdc-label,
+.skip-indent:hover label {
+  color: var(--text);
+}
+/* keyboard focus only (not a mouse click) — matches the rest of the focus rings */
+.skip-indent:has(:focus-visible) {
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* keep colour/opacity feedback, drop the movement when motion is reduced */
+@media (prefers-reduced-motion: reduce) {
+  .reroll:hover:not([disabled]) {
+    transform: none;
+  }
+}

@@ -64,7 +64,7 @@
     </button>
   </div>
 
-  <div class="editor" #editor>
+  <div class="editor" #editor [class.typing]="typing()">
     @for (line of lines(); track $index) {
       <div class="row" [class.active]="$index === caretLine()">
         <span class="ln">{{ $index + 1 }}</span>

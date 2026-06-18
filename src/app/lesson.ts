@@ -6,7 +6,7 @@
  */
 
 /** Which track a lesson belongs to. */
-export type CategoryId = 'basics' | 'algorithms';
+export type CategoryId = 'basics' | 'algorithms' | 'data-structures';
 
 /** A lesson track, e.g. "Basics" or "Algorithms". */
 export interface Category {
