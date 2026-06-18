@@ -153,3 +153,78 @@
     transform: none;
   }
 }
+
+/* ── language picker labels (icon + name) ───────────────────────────────── */
+.lang-label {
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lang-trigger .lang-label {
+  margin-right: 2px;
+}
+
+/* count of uploaded snippets, beside the custom-set controls */
+.custom-count {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+/* ── "bring your own code" empty state (custom mode, nothing uploaded yet) ── */
+.byo {
+  margin: auto;
+  max-width: 46ch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 32px;
+}
+.byo-icon {
+  font-size: 46px;
+  color: var(--accent);
+  opacity: 0.9;
+}
+.byo-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+.byo-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-dim);
+}
+.byo-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 4px;
+}
+.byo-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--error);
+}
+.byo-privacy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+.byo-privacy mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+  flex: none;
+}

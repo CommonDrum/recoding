@@ -5,7 +5,7 @@ import { PYTHON_LESSONS } from './lessons/python';
 import { RUST_LESSONS } from './lessons/rust';
 import { SQL_LESSONS } from './lessons/sql';
 
-export { LANGUAGES } from './languages';
+export { LANGUAGES, CUSTOM_LANGUAGE } from './languages';
 export { CATEGORIES } from './categories';
 
 /**

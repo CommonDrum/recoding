@@ -17,3 +17,10 @@ export const LANGUAGES: Language[] = [
   { id: 'rust', label: 'Rust', iconPath: ICON.rust },
   { id: 'sql', label: 'SQL', iconPath: ICON.sql },
 ];
+
+/**
+ * A synthetic "language" for the picker that points at the user's own uploaded
+ * snippets rather than the built-in LESSONS. Kept out of LANGUAGES so it never
+ * leaks into the lessons registry — the home component appends it to the picker.
+ */
+export const CUSTOM_LANGUAGE: Language = { id: 'custom', label: 'Your Code', iconPath: ICON.custom };

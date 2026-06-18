@@ -5,8 +5,11 @@
  * here is shaped like the table it would become.
  */
 
-/** Which track a lesson belongs to. */
-export type CategoryId = 'basics' | 'algorithms' | 'data-structures';
+/**
+ * Which track a lesson belongs to. 'custom' is reserved for user-uploaded sets
+ * (see CustomSetService) — it never appears in the CATEGORIES track list.
+ */
+export type CategoryId = 'basics' | 'algorithms' | 'data-structures' | 'custom';
 
 /** A lesson track, e.g. "Basics" or "Algorithms". */
 export interface Category {
